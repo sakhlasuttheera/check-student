@@ -2,173 +2,391 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#198754">
-  <title>ตรวจสอบเวลาเข้าเรียนนักเรียน ม.1 - ม.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#5e2ced">
+  <title>ระบบตรวจสอบเวลาเข้าเรียน ม.1 - ม.3</title>
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    body { 
-      background-color: #f0f2f5; 
-      font-family: 'Sarabun', sans-serif; 
+    body {
+      background-color: #f4f5f9;
+      font-family: 'Sarabun', sans-serif;
       padding-bottom: 40px;
     }
-    .header-banner {
-      background: linear-gradient(135deg, #198754, #0f5132);
-      color: white;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25);
+    /* แถบหัวข้อสไตล์ ปพ.5 */
+    .top-header {
+      background: linear-gradient(135deg, #4b1d95, #6d28d9);
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 12px rgba(75, 29, 149, 0.2);
     }
-    .clock-text {
-      font-size: 1.75rem;
-      font-weight: 700;
-      line-height: 1.2;
+    .legend-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
     }
-    .student-card {
+    /* กล่องตารางเลื่อนแนวนอนและตรึงคอลัมน์ซ้าย */
+    .table-wrapper {
       background: #fff;
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      border-left: 5px solid #adb5bd;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      overflow-x: auto;
+      position: relative;
+      border: 1px solid #e2e8f0;
     }
-    .student-card.st-present { border-left-color: #198754; }
-    .student-card.st-late { border-left-color: #ffc107; }
-    .student-card.st-leave { border-left-color: #0dcaf0; }
-    .student-card.st-absent { border-left-color: #dc3545; }
+    table.attendance-grid {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      font-size: 0.9rem;
+    }
+    .attendance-grid th, .attendance-grid td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px 4px;
+    }
+    /* คอลัมน์ตรึงด้านซ้าย (เลขที่ และ ชื่อ-สกุล) */
+    .sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      width: 48px;
+      min-width: 48px;
+    }
+    .sticky-col-2 {
+      position: sticky;
+      left: 48px;
+      z-index: 3;
+      min-width: 165px;
+      text-align: left !important;
+      padding-left: 10px !important;
+      box-shadow: 3px 0 6px -2px rgba(0,0,0,0.08);
+    }
+    /* สีหัวตารางแบบ ปพ.5 */
+    .th-purple {
+      background-color: #6d28d9 !important;
+      color: #fff;
+      font-weight: 700;
+    }
+    .th-weekend {
+      background-color: #64748b !important;
+      color: #fff;
+    }
+    .th-holiday {
+      background-color: #ef4444 !important;
+      color: #fff;
+    }
+    .td-sticky-body {
+      background-color: #fff;
+      font-weight: 600;
+    }
+    .tr-student:hover .td-sticky-body {
+      background-color: #f8fafc;
+    }
+    .td-weekend {
+      background-color: #f1f5f9;
+    }
+    .td-holiday {
+      background-color: #fef2f2;
+    }
+    /* ป้ายสถานะขนาดเล็กในช่องตาราง */
+    .badge-st {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-width: 28px;
+    }
+    .st-มา { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .st-สาย { background-color: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+    .st-ลา { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .st-ขาด { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* ตารางหมายเหตุวันหยุดด้านล่าง */
+    .note-header {
+      background-color: #5b21b6;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
 
-<div class="container py-3 px-3" style="max-width: 600px;">
-  
-  <!-- แถบหัวข้อและวันที่-เวลา -->
-  <div class="header-banner mb-3 text-center">
-    <div class="fw-bold fs-5 mb-1">🏫 ระบบตรวจสอบเวลาเข้าเรียน</div>
-    <div class="small opacity-75 mb-2">สำหรับผู้ปกครองและนักเรียน (ม.1 - ม.3)</div>
-    <div class="pt-2 border-top border-light border-opacity-25">
-      <div id="live-date" class="small">กำลังโหลดวันที่...</div>
-      <div id="live-clock" class="clock-text">00:00:00</div>
+  <!-- ส่วนหัวเว็บ -->
+  <div class="top-header mb-3">
+    <div class="container" style="max-width: 1100px;">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <img src="./logo.png" alt="Logo" width="42" height="42" class="rounded-circle bg-white p-1" onerror="this.style.display='none'">
+          <div>
+            <h5 class="mb-0 fw-bold">ระบบตรวจสอบเวลาเข้าเรียน</h5>
+            <small class="opacity-75">สำหรับผู้ปกครองและนักเรียน (ม.1 - ม.3)</small>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <select id="select-month" class="form-select form-select-sm fw-bold rounded-pill" onchange="loadMonthlyData()"></select>
+          <select id="select-year" class="form-select form-select-sm fw-bold rounded-pill" onchange="loadMonthlyData()"></select>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ตัวกรองระดับชั้น -->
-  <div class="btn-group w-100 mb-3 shadow-sm" role="group">
-    <button class="btn btn-success grade-btn py-2 fw-bold" onclick="selectGrade('ALL', this)">ทั้งหมด</button>
-    <button class="btn btn-light grade-btn py-2 fw-bold" onclick="selectGrade('ม.1', this)">ม.1</button>
-    <button class="btn btn-light grade-btn py-2 fw-bold" onclick="selectGrade('ม.2', this)">ม.2</button>
-    <button class="btn btn-light grade-btn py-2 fw-bold" onclick="selectGrade('ม.3', this)">ม.3</button>
-  </div>
+  <div class="container" style="max-width: 1100px;">
+    
+    <!-- ตัวกรองระดับชั้น และ ช่องค้นหาชื่อ -->
+    <div class="card border-0 shadow-sm rounded-3 mb-3">
+      <div class="card-body p-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-5">
+            <div class="btn-group w-100" role="group">
+              <button class="btn btn-primary grade-btn fw-bold" onclick="filterGrade('ALL', this)">ทั้งหมด</button>
+              <button class="btn btn-outline-primary grade-btn fw-bold" onclick="filterGrade('ม.1', this)">ม.1</button>
+              <button class="btn btn-outline-primary grade-btn fw-bold" onclick="filterGrade('ม.2', this)">ม.2</button>
+              <button class="btn btn-outline-primary grade-btn fw-bold" onclick="filterGrade('ม.3', this)">ม.3</button>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <input type="text" id="search-input" class="form-control" placeholder="🔍 พิมพ์ค้นหาชื่อ-สกุล หรือ เลขที่นักเรียน..." onkeyup="renderTable()">
+          </div>
+        </div>
 
-  <!-- สรุปยอด 4 สถานะ -->
-  <div class="row g-2 mb-3 text-center">
-    <div class="col-3"><div class="p-2 bg-success text-white rounded-3 shadow-sm"><small>มาเรียน</small><div id="cnt-present" class="fs-4 fw-bold">0</div></div></div>
-    <div class="col-3"><div class="p-2 bg-warning text-dark rounded-3 shadow-sm"><small>มาสาย</small><div id="cnt-late" class="fs-4 fw-bold">0</div></div></div>
-    <div class="col-3"><div class="p-2 bg-info text-dark rounded-3 shadow-sm"><small>ลา</small><div id="cnt-leave" class="fs-4 fw-bold">0</div></div></div>
-    <div class="col-3"><div class="p-2 bg-danger text-white rounded-3 shadow-sm"><small>ขาด</small><div id="cnt-absent" class="fs-4 fw-bold">0</div></div></div>
-  </div>
+        <!-- คำอธิบายสัญลักษณ์สีแบบ ปพ.5 -->
+        <div class="mt-3 pt-2 border-top d-flex flex-wrap gap-3 small text-muted align-items-center">
+          <span><span class="legend-dot" style="background:#6d28d9;"></span>วันเรียนปกติ</span>
+          <span><span class="legend-dot" style="background:#ef4444;"></span>วันหยุดนักขัตฤกษ์</span>
+          <span><span class="legend-dot" style="background:#64748b;"></span>เสาร์-อาทิตย์</span>
+          <span class="ms-auto">
+            <span class="badge-st st-มา">มา</span>
+            <span class="badge-st st-สาย">สาย</span>
+            <span class="badge-st st-ลา">ลา</span>
+            <span class="badge-st st-ขาด">ขาด</span>
+          </span>
+        </div>
+      </div>
+    </div>
 
-  <!-- ช่องค้นหาและปุ่มรีเฟรช -->
-  <div class="d-flex gap-2 mb-3">
-    <input type="text" id="search-box" class="form-control rounded-3" placeholder="🔍 พิมพ์ชื่อนักเรียน, รหัส หรือ เลขที่..." onkeyup="renderList()">
-    <button class="btn btn-outline-success rounded-3 text-nowrap fw-bold" onclick="loadData()">🔄 อัปเดต</button>
-  </div>
+    <!-- ตารางแสดงเวลาเรียนรายเดือน (เลื่อนซ้าย-ขวาได้) -->
+    <div class="table-wrapper mb-4">
+      <div id="loading-msg" class="text-center py-5 text-muted fw-bold">⏳ กำลังโหลดข้อมูลตารางเวลาเรียน...</div>
+      <table class="attendance-grid" id="grid-table" style="display:none;">
+        <thead id="grid-head"></thead>
+        <tbody id="grid-body"></tbody>
+      </table>
+    </div>
 
-  <!-- รายชื่อนักเรียน (แสดงสถานะอย่างเดียว) -->
-  <div id="student-list">
-    <div class="text-center py-4 text-muted">กำลังโหลดข้อมูลการเข้าเรียน...</div>
-  </div>
+    <!-- ส่วนหมายเหตุวันหยุดประจำเดือน -->
+    <div class="mb-2 fw-bold text-primary">🟪 หมายเหตุวันหยุด / กิจกรรมประจำเดือน</div>
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+      <table class="table table-bordered mb-0 text-center align-middle" style="font-size: 0.9rem;">
+        <thead class="note-header">
+          <tr>
+            <th style="width: 35%;">วันเดือนปี</th>
+            <th>รายละเอียด</th>
+          </tr>
+        </thead>
+        <tbody id="holiday-notes-body">
+          <tr><td colspan="2" class="text-muted py-3">ไม่มีวันหยุดนักขัตฤกษ์ในเดือนนี้</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-  <div class="text-center text-muted small mt-3">
-    ข้อมูลอัปเดตอัตโนมัติทุก 30 วินาที
   </div>
-</div>
 
 <script>
-  // ⚠️ นำลิงก์ Web App URL จาก Google Apps Script ตัวเดิมมาวางแทนที่ข้อความด้านล่าง
+  // ⚠️ นำลิงก์ Web App URL จาก Google Apps Script มาวางแทนที่ข้อความด้านล่าง
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXORnt-WcA1zr4Y1wePG5jtZHpe2owWwk9bT4vj9VVTJEw1zOVKDuZ-8Na3OrzFiRhYg/exec";
 
-  let studentsData = [];
-  let currentGrade = 'ALL';
+  const THAI_MONTHS = [
+    "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+    "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+  ];
+  const THAI_DAYS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+  const THAI_DAYS_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 
-  window.onload = () => {
-    updateDateTime();
-    setInterval(updateDateTime, 1000);
-    loadData();
-    setInterval(loadData, 30000); // ดึงข้อมูลใหม่อัตโนมัติทุก 30 วินาที
+  // กำหนดวันหยุดนักขัตฤกษ์ (รูปแบบ "เดือน-วันที่" เช่น "8-12" คือ 12 สิงหาคม)
+  const HOLIDAYS = {
+    "1-1": "วันขึ้นปีใหม่",
+    "4-6": "วันจักรี",
+    "4-13": "วันสงกรานต์",
+    "4-14": "วันสงกรานต์",
+    "4-15": "วันสงกรานต์",
+    "5-4": "วันฉัตรมงคล",
+    "6-3": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าฯ พระบรมราชินี",
+    "7-28": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว",
+    "8-12": "วันแม่แห่งชาติ",
+    "10-13": "วันนวมินทรมหาราช",
+    "10-23": "วันปิยมหาราช",
+    "12-5": "วันพ่อแห่งชาติ",
+    "12-10": "วันรัฐธรรมนูญ",
+    "12-31": "วันสิ้นปี"
   };
 
-  function updateDateTime() {
+  let monthlyStudents = [];
+  let selectedGrade = 'ALL';
+
+  window.onload = () => {
+    initDateSelectors();
+    loadMonthlyData();
+  };
+
+  function initDateSelectors() {
     const now = new Date();
-    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('live-date').innerText = now.toLocaleDateString('th-TH', dateOptions);
-    document.getElementById('live-clock').innerText = now.toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
+    const curMonth = now.getMonth() + 1;
+    const curYear = now.getFullYear();
+
+    const mSelect = document.getElementById('select-month');
+    THAI_MONTHS.forEach((m, idx) => {
+      const val = idx + 1;
+      mSelect.innerHTML += `<option value="${val}" ${val === curMonth ? 'selected' : ''}>${m}</option>`;
+    });
+
+    const ySelect = document.getElementById('select-year');
+    for (let y = curYear - 1; y <= curYear + 1; y++) {
+      ySelect.innerHTML += `<option value="${y}" ${y === curYear ? 'selected' : ''}>พ.ศ. ${y + 543}</option>`;
+    }
   }
 
-  function loadData() {
-    fetch(SCRIPT_URL + "?action=getStudents")
+  function loadMonthlyData() {
+    const month = parseInt(document.getElementById('select-month').value);
+    const year = parseInt(document.getElementById('select-year').value);
+
+    document.getElementById('loading-msg').style.display = 'block';
+    document.getElementById('grid-table').style.display = 'none';
+
+    fetch(`${SCRIPT_URL}?action=getMonthlyReport&year=${year}&month=${month}`)
       .then(res => res.json())
       .then(data => {
-        studentsData = data;
-        renderList();
+        monthlyStudents = data;
+        document.getElementById('loading-msg').style.display = 'none';
+        document.getElementById('grid-table').style.display = 'table';
+        renderTable();
       })
       .catch(() => {
-        document.getElementById('student-list').innerHTML = '<div class="alert alert-danger text-center">ไม่สามารถเชื่อมต่อข้อมูลได้ กรุณาลองใหม่อีกครั้ง</div>';
+        document.getElementById('loading-msg').innerText = '⚠️ ไม่สามารถโหลดข้อมูลได้ กรุณาลองรีเฟรชหน้าเว็บ';
       });
   }
 
-  function selectGrade(grade, btn) {
-    currentGrade = grade;
+  function filterGrade(grade, btn) {
+    selectedGrade = grade;
     document.querySelectorAll('.grade-btn').forEach(b => {
-      b.classList.remove('btn-success');
-      b.classList.add('btn-light');
+      b.classList.remove('btn-primary');
+      b.classList.add('btn-outline-primary');
     });
-    btn.classList.remove('btn-light');
-    btn.classList.add('btn-success');
-    renderList();
+    btn.classList.remove('btn-outline-primary');
+    btn.classList.add('btn-primary');
+    renderTable();
   }
 
-  function renderList() {
-    const keyword = document.getElementById('search-box').value.toLowerCase();
-    const listArea = document.getElementById('student-list');
-    listArea.innerHTML = '';
-    let cP = 0, cL = 0, cLv = 0, cA = 0;
+  function renderTable() {
+    const month = parseInt(document.getElementById('select-month').value);
+    const year = parseInt(document.getElementById('select-year').value);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const keyword = document.getElementById('search-input').value.toLowerCase();
 
-    studentsData.forEach(s => {
-      if (currentGrade !== 'ALL' && s.grade !== currentGrade) return;
-      if (s.status === 'มาเรียน') cP++;
-      else if (s.status === 'มาสาย') cL++;
-      else if (s.status === 'ลา') cLv++;
-      else if (s.status === 'ขาดเรียน') cA++;
+    // 1. สร้างหัวตาราง (วันที่ 1 ถึงวันสิ้นเดือน + วันในสัปดาห์)
+    let headRow1 = `<tr>
+      <th rowspan="2" class="th-purple sticky-col-1">เลข<br>ที่</th>
+      <th rowspan="2" class="th-purple sticky-col-2">ชื่อ-สกุล</th>`;
+    let headRow2 = `<tr>`;
 
-      if (!s.name.toLowerCase().includes(keyword) && !String(s.no).includes(keyword) && !String(s.id).includes(keyword)) return;
+    const monthHolidays = [];
 
-      let cardBorder = '';
-      let badge = 'bg-secondary';
-      if (s.status === 'มาเรียน') { cardBorder = 'st-present'; badge = 'bg-success'; }
-      else if (s.status === 'มาสาย') { cardBorder = 'st-late'; badge = 'bg-warning text-dark'; }
-      else if (s.status === 'ลา') { cardBorder = 'st-leave'; badge = 'bg-info text-dark'; }
-      else if (s.status === 'ขาดเรียน') { cardBorder = 'st-absent'; badge = 'bg-danger'; }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(year, month - 1, d);
+      const dayOfWeek = dateObj.getDay(); // 0 = อาทิตย์, 6 = เสาร์
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+      const holidayName = HOLIDAYS[`${month}-${d}`];
 
-      listArea.innerHTML += `
-        <div class="student-card ${cardBorder}">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <span class="badge bg-dark me-1">${s.grade}</span>
-              <span class="fw-bold text-success">เลขที่ ${s.no}</span>
-              <div class="fw-bold fs-6 mt-1">${s.name}</div>
-              <small class="text-muted">เวลาบันทึก: ${s.time}</small>
-            </div>
-            <span class="badge ${badge} px-3 py-2 fs-6">${s.status}</span>
-          </div>
-        </div>`;
+      let thClass = 'th-purple';
+      if (holidayName) {
+        thClass = 'th-holiday';
+        monthHolidays.push({
+          dateStr: `วัน${THAI_DAYS_FULL[dayOfWeek]}ที่ ${d} ${THAI_MONTHS[month - 1]} ${year + 543}`,
+          name: holidayName
+        });
+      } else if (isWeekend) {
+        thClass = 'th-weekend';
+      }
+
+      headRow1 += `<th class="${thClass}" style="min-width: 36px;">${d}</th>`;
+      headRow2 += `<th class="${thClass}" style="font-size: 0.78rem;">${THAI_DAYS_SHORT[dayOfWeek]}</th>`;
+    }
+    headRow1 += `</tr>`;
+    headRow2 += `</tr>`;
+    document.getElementById('grid-head').innerHTML = headRow1 + headRow2;
+
+    // 2. สร้างแถวรายชื่อนักเรียนและสถานะรายวัน
+    const tbody = document.getElementById('grid-body');
+    tbody.innerHTML = '';
+
+    monthlyStudents.forEach(s => {
+      if (selectedGrade !== 'ALL' && s.grade !== selectedGrade) return;
+      if (!s.name.toLowerCase().includes(keyword) && !String(s.no).includes(keyword)) return;
+
+      let rowHtml = `<tr class="tr-student">
+        <td class="sticky-col-1 td-sticky-body">${s.no}</td>
+        <td class="sticky-col-2 td-sticky-body">
+          <span class="badge bg-secondary me-1" style="font-size:0.7rem;">${s.grade}</span>${s.name}
+        </td>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month - 1, d);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const holidayName = HOLIDAYS[`${month}-${d}`];
+
+        let tdClass = '';
+        if (holidayName) tdClass = 'td-holiday';
+        else if (isWeekend) tdClass = 'td-weekend';
+
+        const record = s.days ? s.days[d] : null;
+        let cellContent = '';
+        if (record) {
+          let shortText = record.status;
+          let badgeClass = 'st-มา';
+          if (record.status === 'มาเรียน') { shortText = 'มา'; badgeClass = 'st-มา'; }
+          else if (record.status === 'มาสาย') { shortText = 'สาย'; badgeClass = 'st-สาย'; }
+          else if (record.status === 'ลา') { shortText = 'ลา'; badgeClass = 'st-ลา'; }
+          else if (record.status === 'ขาดเรียน') { shortText = 'ขาด'; badgeClass = 'st-ขาด'; }
+
+          const titleAttr = record.note ? `title="หมายเหตุ: ${record.note}"` : '';
+          cellContent = `<span class="badge-st ${badgeClass}" ${titleAttr}>${shortText}</span>`;
+        }
+
+        rowHtml += `<td class="${tdClass}">${cellContent}</td>`;
+      }
+      rowHtml += `</tr>`;
+      tbody.innerHTML += rowHtml;
     });
 
-    document.getElementById('cnt-present').innerText = cP;
-    document.getElementById('cnt-late').innerText = cL;
-    document.getElementById('cnt-leave').innerText = cLv;
-    document.getElementById('cnt-absent').innerText = cA;
+    // 3. แสดงตารางหมายเหตุวันหยุดด้านล่าง
+    const noteBody = document.getElementById('holiday-notes-body');
+    if (monthHolidays.length === 0) {
+      noteBody.innerHTML = `<tr><td colspan="2" class="text-muted py-3">ไม่มีวันหยุดนักขัตฤกษ์ในเดือนนี้</td></tr>`;
+    } else {
+      noteBody.innerHTML = '';
+      monthHolidays.forEach(h => {
+        noteBody.innerHTML += `
+          <tr>
+            <td class="fw-bold">${h.dateStr}</td>
+            <td class="text-start ps-3">
+              <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 me-2">วันหยุด</span>
+              ${h.name}
+            </td>
+          </tr>`;
+      });
+    }
   }
 </script>
 </body>
