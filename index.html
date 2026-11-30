@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <style>
     body { 
       background-color: #f0f2f5; 
@@ -71,14 +72,9 @@
   <div class="datetime-banner mb-3">
     <div class="d-flex justify-content-between align-items-center mb-1">
       <span class="fw-bold">📋 ระบบเช็กชื่อ ม.1 - ม.3</span>
-      <div class="d-flex gap-1">
-        <button class="btn btn-warning btn-sm fw-bold rounded-pill px-2" onclick="exportFaceDescriptors()">
-          ⚡ สร้างไฟล์สแกนเร็ว
-        </button>
-        <button class="btn btn-light btn-sm fw-bold text-primary rounded-pill px-2" onclick="window.print()">
-          🖨️ พิมพ์บัตร (<span id="print-label">ทั้งหมด</span>)
-        </button>
-      </div>
+      <button class="btn btn-light btn-sm fw-bold text-primary rounded-pill px-3" onclick="window.print()">
+        🖨️ พิมพ์บัตร (<span id="print-label">ทั้งหมด</span>)
+      </button>
     </div>
     <div class="text-center mt-2 pt-2 border-top border-light border-opacity-25">
       <div id="live-date" class="date-text">กำลังโหลดวันที่...</div>
@@ -86,27 +82,59 @@
     </div>
   </div>
 
+  <!-- ปุ่มสลับ 3 โหมด: QR / สแกนใบหน้า / เก็บใบหน้านักเรียน -->
   <div class="btn-group w-100 mb-2 shadow-sm">
-    <button id="btn-mode-qr" class="btn btn-dark py-2 fw-bold" onclick="switchMode('QR')">📷 โหมดสแกน QR Code</button>
-    <button id="btn-mode-face" class="btn btn-outline-dark py-2 fw-bold" onclick="switchMode('FACE')">😊 โหมดสแกนใบหน้า (AI)</button>
+    <button id="btn-mode-qr" class="btn btn-dark py-2 fw-bold small" onclick="switchMode('QR')">📷 QR Code</button>
+    <button id="btn-mode-face" class="btn btn-outline-dark py-2 fw-bold small" onclick="switchMode('FACE')">😊 สแกนใบหน้า</button>
+    <button id="btn-mode-enroll" class="btn btn-outline-primary py-2 fw-bold small" onclick="switchMode('ENROLL')">📸 เก็บใบหน้า</button>
   </div>
 
   <div class="card border-0 shadow-sm rounded-4 mb-3">
     <div class="card-body text-center p-2">
+      
+      <!-- โหมด QR -->
       <div id="qr-container">
         <div id="reader" style="width: 100%; border-radius: 12px; overflow: hidden;"></div>
       </div>
+
+      <!-- โหมดกล้องใบหน้า (ใช้ร่วมกันทั้งสแกนเช็กชื่อ และ เก็บใบหน้า) -->
       <div id="face-container" style="display: none;">
-        <div class="d-flex justify-content-end mb-2">
+        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+          <span id="db-count-badge" class="badge bg-secondary">ฐานข้อมูลใบหน้า: 0 คน</span>
           <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="toggleCameraFacing()">
             🔄 สลับกล้องหน้า / หลัง
           </button>
         </div>
+
         <div class="face-cam-wrapper">
           <video id="face-video" autoplay muted playsinline></video>
           <canvas id="face-canvas"></canvas>
         </div>
+
+        <!-- แผงควบคุมเฉพาะตอนเปิดโหมด "เก็บใบหน้า" -->
+        <div id="enroll-panel" class="mt-3 p-3 bg-light rounded-3 border text-start" style="display: none;">
+          <label class="fw-bold small text-primary mb-1">1. เลือกชื่อนักเรียนที่ยืนอยู่หน้ากล้อง:</label>
+          <select id="enroll-student-select" class="form-select form-select-lg mb-2 fw-bold"></select>
+          
+          <div class="d-grid gap-2">
+            <button id="btn-capture-face" class="btn btn-primary btn-lg fw-bold" onclick="captureStudentFace()">
+              📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)
+            </button>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-danger btn-sm flex-fill fw-bold" onclick="clearStudentFace()">
+                🗑️ ล้างใบหน้าเดิมของคนนี้
+              </button>
+              <button class="btn btn-success btn-sm flex-fill fw-bold" onclick="downloadUpdatedFaceJson()">
+                💾 ดาวน์โหลด face_data.json
+              </button>
+            </div>
+          </div>
+          <div class="mt-2 small text-muted">
+            * แนะนำให้กดบันทึกคนละ 2-3 ครั้ง (หน้าตรง 1 ครั้ง, เอียงซ้าย/ขวาเล็กน้อย 1-2 ครั้ง) แล้วกดปุ่มสีเขียวดาวน์โหลดไฟล์ไปวางทับบน GitHub
+          </div>
+        </div>
       </div>
+
       <div id="scan-alert" class="alert alert-secondary mt-2 mb-0 py-2 fw-bold small">กำลังเตรียมระบบกล้อง...</div>
     </div>
   </div>
@@ -136,31 +164,53 @@
 
 </div>
 
+<!-- หน้าต่างยืนยันคู่ฝาแฝด -->
+<div class="modal fade" id="twinModal" data-bs-backdrop="static" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header bg-warning text-dark border-0 rounded-top-4">
+        <h5 class="modal-title fw-bold">👯‍♂️ ตรวจพบใบหน้าคู่ฝาแฝด</h5>
+      </div>
+      <div class="modal-body text-center p-4">
+        <p class="fw-bold mb-3">กรุณากดเลือกว่านักเรียนที่สแกนคือใคร:</p>
+        <div id="twin-buttons-area" class="d-grid gap-3"></div>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pb-3">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeTwinModal()">ยกเลิก / สแกนใหม่</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="container print-only">
   <h4 class="text-center mb-3" id="print-title">บัตร QR Code ประจำตัวนักเรียน</h4>
   <div class="row g-3" id="qr-print-area"></div>
 </div>
 
 <script>
-  // ⚠️ นำลิงก์ Web App URL จาก Google Apps Script มาวางแทนที่ข้อความด้านล่าง
+  // 1. ⚠️ นำลิงก์ Web App URL จาก Google Apps Script มาวางแทนที่ข้อความด้านล่าง
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXORnt-WcA1zr4Y1wePG5jtZHpe2owWwk9bT4vj9VVTJEw1zOVKDuZ-8Na3OrzFiRhYg/exec";
-  const FACE_FOLDER = "./faces/";
   const FACE_DATA_FILE = "./face_data.json";
-  
-  // ค่าความแม่นยำ (0.40 = เข้มงวดสูง ป้องกันทักผิดคน)
-  const MATCH_THRESHOLD = 0.40;
+  const MATCH_THRESHOLD = 0.42;
+
+  // 2. ⚠️ ระบุรหัสคู่ฝาแฝด (ถ้ามี)
+  const TWINS_PAIRS = [
+    ["2199", "2200"]
+  ];
 
   let studentsData = [];
+  let faceDatabase = []; // เก็บโครงสร้าง [{ label: "2199", descriptors: [[...], [...]] }]
   let currentGrade = 'ALL';
   let currentMode = 'QR';
-  let cameraFacing = 'environment'; // environment = กล้องหลัง, user = กล้องหน้า
+  let cameraFacing = 'user'; // ค่าเริ่มต้นเป็นกล้องหน้า (เหมาะสำหรับให้นักเรียนยืนสแกนและเก็บหน้า)
   let lastScannedId = "";
   let lastScanTime = 0;
 
-  // ตัวแปรนับความนิ่ง (ต้องเจอหน้าเดิม 3 ครั้งติดกันถึงจะบันทึก)
   let streakId = "";
   let streakCount = 0;
   let isProcessingFrame = false;
+  let isTwinModalOpen = false;
+  let twinModalInstance = null;
 
   let html5QrCode = null;
   let faceMatcher = null;
@@ -169,6 +219,7 @@
   let videoStream = null;
 
   window.onload = () => {
+    twinModalInstance = new bootstrap.Modal(document.getElementById('twinModal'));
     updateDateTime();
     setInterval(updateDateTime, 1000);
     loadData();
@@ -183,7 +234,6 @@
     document.getElementById('live-clock').innerText = now.toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
   }
 
-  // โหลดโมเดลความแม่นยำสูง SsdMobilenetv1
   async function preloadFaceAI() {
     try {
       const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
@@ -194,45 +244,81 @@
       ]);
       faceModelsLoaded = true;
 
+      // โหลดฐานข้อมูลใบหน้าที่มีอยู่เดิม (ถ้ามี)
       const res = await fetch(FACE_DATA_FILE + "?v=" + Date.now());
       if (res.ok) {
-        const json = await res.json();
-        const labeledDescriptors = json.map(item => 
-          new faceapi.LabeledFaceDescriptors(item.label, item.descriptors.map(d => new Float32Array(d)))
-        );
-        if (labeledDescriptors.length > 0) {
-          faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, MATCH_THRESHOLD);
-        }
+        faceDatabase = await res.json();
+        rebuildFaceMatcher();
       }
     } catch (e) {}
   }
 
+  function rebuildFaceMatcher() {
+    document.getElementById('db-count-badge').innerText = `ฐานข้อมูลใบหน้า: ${faceDatabase.length} คน`;
+    if (faceDatabase.length === 0) {
+      faceMatcher = null;
+      return;
+    }
+    const labeledDescriptors = faceDatabase.map(item => 
+      new faceapi.LabeledFaceDescriptors(String(item.label), item.descriptors.map(d => new Float32Array(d)))
+    );
+    faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, MATCH_THRESHOLD);
+    populateEnrollDropdown();
+  }
+
   async function switchMode(mode) {
     if (currentMode === mode) return;
+    const prevMode = currentMode;
     currentMode = mode;
     streakId = "";
     streakCount = 0;
-    await stopAllCameras();
+
+    // อัปเดตสีปุ่ม
+    document.getElementById('btn-mode-qr').className = (mode === 'QR') ? 'btn btn-dark py-2 fw-bold small' : 'btn btn-outline-dark py-2 fw-bold small';
+    document.getElementById('btn-mode-face').className = (mode === 'FACE') ? 'btn btn-dark py-2 fw-bold small' : 'btn btn-outline-dark py-2 fw-bold small';
+    document.getElementById('btn-mode-enroll').className = (mode === 'ENROLL') ? 'btn btn-primary py-2 fw-bold small' : 'btn btn-outline-primary py-2 fw-bold small';
 
     if (mode === 'QR') {
-      document.getElementById('btn-mode-qr').className = 'btn btn-dark py-2 fw-bold';
-      document.getElementById('btn-mode-face').className = 'btn btn-outline-dark py-2 fw-bold';
+      await stopAllCameras();
       document.getElementById('qr-container').style.display = 'block';
       document.getElementById('face-container').style.display = 'none';
+      document.getElementById('enroll-panel').style.display = 'none';
       startQRMode();
     } else {
-      document.getElementById('btn-mode-qr').className = 'btn btn-outline-dark py-2 fw-bold';
-      document.getElementById('btn-mode-face').className = 'btn btn-dark py-2 fw-bold';
       document.getElementById('qr-container').style.display = 'none';
       document.getElementById('face-container').style.display = 'block';
-      startFaceMode();
+      document.getElementById('enroll-panel').style.display = (mode === 'ENROLL') ? 'block' : 'none';
+      
+      if (mode === 'ENROLL') populateEnrollDropdown();
+
+      // หากเปิดกล้องใบหน้าอยู่แล้ว ไม่ต้องปิดเปิดกล้องใหม่แค่สลับการทำงาน
+      if (prevMode === 'QR' || !videoStream) {
+        await stopAllCameras();
+        startFaceCamera();
+      } else {
+        updateAlertForFaceMode();
+      }
+    }
+  }
+
+  function updateAlertForFaceMode() {
+    const alertBox = document.getElementById('scan-alert');
+    if (currentMode === 'ENROLL') {
+      alertBox.className = 'alert alert-primary mt-2 mb-0 py-2 fw-bold small';
+      alertBox.innerText = '📸 เลือกชื่อนักเรียนด้านบน แล้วหันหน้าเข้ากล้องกดปุ่ม "บันทึกใบหน้าคนนี้"';
+    } else if (!faceMatcher) {
+      alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
+      alertBox.innerText = '⚠️ ยังไม่มีข้อมูลใบหน้า กดแท็บ "📸 เก็บใบหน้า" เพื่อบันทึกใบหน้านักเรียนก่อนครับ';
+    } else {
+      alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
+      alertBox.innerText = '😊 พร้อมสแกน! มองกล้องนิ่งๆ ประมาณ 1 วินาที';
     }
   }
 
   async function toggleCameraFacing() {
     cameraFacing = (cameraFacing === 'environment') ? 'user' : 'environment';
     await stopAllCameras();
-    startFaceMode();
+    startFaceCamera();
   }
 
   async function stopAllCameras() {
@@ -252,7 +338,7 @@
     html5QrCode.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 220, height: 220 } },
-      onScanSuccess
+      (decodedText) => handleScannedResult(decodedText, 'QR')
     ).then(() => {
       alertBox.className = 'alert alert-info mt-2 mb-0 py-2 fw-bold small';
       alertBox.innerText = '📷 กล้อง QR พร้อมใช้งาน! ส่องบัตรนักเรียนได้เลย';
@@ -262,11 +348,10 @@
     });
   }
 
-  async function startFaceMode() {
+  async function startFaceCamera() {
     const alertBox = document.getElementById('scan-alert');
     try {
       const video = document.getElementById('face-video');
-      // กลับด้านภาพกระจกหากใช้กล้องหน้า
       video.style.transform = (cameraFacing === 'user') ? 'scaleX(-1)' : 'none';
       
       videoStream = await navigator.mediaDevices.getUserMedia({ 
@@ -276,109 +361,130 @@
 
       if (!faceModelsLoaded) {
         alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
-        alertBox.innerText = '⏳ กำลังโหลดโมเดล AI ความแม่นยำสูง...';
+        alertBox.innerText = '⏳ กำลังโหลดโมเดล AI...';
         await preloadFaceAI();
       }
 
-      if (!faceMatcher) {
-        alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 fw-bold small';
-        alertBox.innerText = '⚠️ ยังไม่พบไฟล์ face_data.json กรุณากดปุ่มสีเหลือง "⚡ สร้างไฟล์สแกนเร็ว" ด้านบนขวาใหม่ 1 ครั้ง';
-        return;
-      }
-
-      alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
-      alertBox.innerText = '😊 พร้อมสแกน! มองกล้องนิ่งๆ ประมาณ 1 วินาที';
+      updateAlertForFaceMode();
       detectFaceLoop(video);
-
     } catch (err) {
       alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 small';
       alertBox.innerText = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
     }
   }
 
-  async function loadAllImagesForStudent(id) {
-    const suffixes = ['', '_1', '_2', '_3', '_4'];
-    const extensions = ['jpg', 'jpeg', 'JPG', 'JPEG', 'png'];
-    const loadedImages = [];
+  // เติมรายชื่อนักเรียนลงใน Dropdown ของหน้าเก็บใบหน้า พร้อมแสดงจำนวนมุมที่เก็บไปแล้ว
+  function populateEnrollDropdown() {
+    const select = document.getElementById('enroll-student-select');
+    if (!select) return;
+    const currentSelected = select.value;
+    select.innerHTML = '';
 
-    for (const suffix of suffixes) {
-      let foundForThisSuffix = false;
-      for (const ext of extensions) {
-        try {
-          const img = await faceapi.fetchImage(`${FACE_FOLDER}${id}${suffix}.${ext}`);
-          loadedImages.push(img);
-          foundForThisSuffix = true;
-          break;
-        } catch (e) {}
-      }
-      if (!foundForThisSuffix && suffix !== '') break;
-    }
-    return loadedImages;
+    studentsData.forEach(s => {
+      const existing = faceDatabase.find(item => String(item.label) === String(s.id));
+      const count = existing ? existing.descriptors.length : 0;
+      const statusMark = count > 0 ? `✅ (เก็บแล้ว ${count} มุม)` : `❌ (ยังไม่เก็บ)`;
+      select.innerHTML += `<option value="${s.id}">[${s.grade}] เลขที่ ${s.no} ${s.name} ${statusMark}</option>`;
+    });
+
+    if (currentSelected) select.value = currentSelected;
   }
 
-  // สร้างไฟล์ face_data.json ใหม่ด้วยโมเดล SsdMobilenetv1 ที่แม่นยำกว่าเดิม
-  async function exportFaceDescriptors() {
-    if (studentsData.length === 0) {
-      alert("กรุณารอให้รายชื่อนักเรียนโหลดเสร็จก่อนครับ");
-      return;
-    }
+  // กดถ่ายและเก็บค่าใบหน้าสดหน้ากล้องทันที
+  async function captureStudentFace() {
+    const select = document.getElementById('enroll-student-select');
+    const studentId = select.value;
+    if (!studentId) return;
+
+    const btn = document.getElementById('btn-capture-face');
     const alertBox = document.getElementById('scan-alert');
-    alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
-    
-    if (!faceModelsLoaded) {
-      alertBox.innerText = '⏳ กำลังโหลดโมเดล AI ความแม่นยำสูง...';
-      await preloadFaceAI();
-    }
+    const video = document.getElementById('face-video');
 
-    const exportList = [];
-    let totalPhotosProcessed = 0;
+    btn.disabled = true;
+    btn.innerText = '⏳ กำลังสกัดจุดใบหน้า...';
 
-    for (let i = 0; i < studentsData.length; i++) {
-      const s = studentsData[i];
-      alertBox.innerText = `⚡ กำลังสกัดใบหน้าความละเอียดสูง (${i + 1}/${studentsData.length}) : ${s.name}`;
-      const images = await loadAllImagesForStudent(s.id);
-      const descriptorsForStudent = [];
+    try {
+      const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 }))
+        .withFaceLandmarks()
+        .withFaceDescriptor();
 
-      for (const img of images) {
-        const detection = await faceapi.detectSingleFace(img, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.6 }))
-          .withFaceLandmarks()
-          .withFaceDescriptor();
-        if (detection) {
-          descriptorsForStudent.push(Array.from(detection.descriptor));
-          totalPhotosProcessed++;
-        }
+      if (!detection) {
+        alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 fw-bold small';
+        alertBox.innerText = '⚠️ ไม่พบใบหน้าชัดเจนในกล้อง กรุณามองตรงและขยับเข้าใกล้กล้องอีกนิดครับ';
+        btn.disabled = false;
+        btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
+        return;
       }
 
-      if (descriptorsForStudent.length > 0) {
-        exportList.push({
-          label: String(s.id),
-          descriptors: descriptorsForStudent
+      const newDescriptor = Array.from(detection.descriptor);
+      const existingIdx = faceDatabase.findIndex(item => String(item.label) === String(studentId));
+
+      if (existingIdx !== -1) {
+        faceDatabase[existingIdx].descriptors.push(newDescriptor);
+      } else {
+        faceDatabase.push({
+          label: String(studentId),
+          descriptors: [newDescriptor]
         });
       }
+
+      playBeep();
+      rebuildFaceMatcher();
+
+      const st = studentsData.find(s => String(s.id) === String(studentId));
+      const totalAngles = faceDatabase.find(item => String(item.label) === String(studentId)).descriptors.length;
+
+      alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
+      alertBox.innerText = `✅ บันทึกใบหน้าของ [${st ? st.name : studentId}] สำเร็จ! (สะสม ${totalAngles} มุม)`;
+    } catch (e) {
+      alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 small';
+      alertBox.innerText = 'เกิดข้อผิดพลาด: ' + e.message;
     }
 
-    if (exportList.length === 0) {
-      alert("ไม่พบรูปนักเรียนในโฟลเดอร์ faces/ เลยครับ");
+    btn.disabled = false;
+    btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
+  }
+
+  // ล้างข้อมูลใบหน้าเดิมของนักเรียนที่เลือก (กรณีต้องการเก็บใหม่ตั้งแต่ต้น)
+  function clearStudentFace() {
+    const select = document.getElementById('enroll-student-select');
+    const studentId = select.value;
+    if (!studentId) return;
+
+    const st = studentsData.find(s => String(s.id) === String(studentId));
+    if (!confirm(`ต้องการลบข้อมูลใบหน้าเดิมทั้งหมดของ [${st ? st.name : studentId}] เพื่อเก็บใหม่ใช่หรือไม่?`)) return;
+
+    faceDatabase = faceDatabase.filter(item => String(item.label) !== String(studentId));
+    rebuildFaceMatcher();
+
+    const alertBox = document.getElementById('scan-alert');
+    alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
+    alertBox.innerText = `🗑️ ลบข้อมูลใบหน้าของ [${st ? st.name : studentId}] เรียบร้อยแล้ว สามารถกดบันทึกใหม่ได้เลย`;
+  }
+
+  // ดาวน์โหลดไฟล์ face_data.json ที่อัปเดตแล้วลงเครื่อง
+  function downloadUpdatedFaceJson() {
+    if (faceDatabase.length === 0) {
+      alert("ยังไม่มีข้อมูลใบหน้าในระบบเลยครับ กรุณากดบันทึกใบหน้านักเรียนก่อน");
       return;
     }
-
-    const blob = new Blob([JSON.stringify(exportList)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(faceDatabase)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "face_data.json";
     a.click();
 
+    const alertBox = document.getElementById('scan-alert');
     alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
-    alertBox.innerText = `✅ สร้างไฟล์สำเร็จ (${exportList.length} คน / ${totalPhotosProcessed} รูป)! นำไปอัปโหลดทับบน GitHub ได้เลย`;
+    alertBox.innerText = `💾 ดาวน์โหลดไฟล์ face_data.json (${faceDatabase.length} คน) เรียบร้อย! นำไฟล์นี้ไปอัปโหลดวางทับบน GitHub ได้เลย`;
   }
 
-  // ลูปตรวจจับใบหน้าแบบป้องกันการประมวลผลซ้อนทับและเช็กความนิ่ง 3 เฟรม
   function detectFaceLoop(video) {
     const canvas = document.getElementById('face-canvas');
     
     faceInterval = setInterval(async () => {
-      if (currentMode !== 'FACE' || video.paused || video.ended || !faceMatcher || isProcessingFrame) return;
+      if ((currentMode !== 'FACE' && currentMode !== 'ENROLL') || video.paused || video.ended || isProcessingFrame) return;
       if (video.clientWidth === 0 || video.clientHeight === 0) return;
 
       isProcessingFrame = true;
@@ -386,7 +492,6 @@
         const displaySize = { width: video.clientWidth, height: video.clientHeight };
         faceapi.matchDimensions(canvas, displaySize);
 
-        // ใช้ SsdMobilenetv1 ที่ความมั่นใจขั้นต่ำ 0.65 (ไม่จับเงาหรือพื้นหลังมั่ว)
         const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 }))
           .withFaceLandmarks()
           .withFaceDescriptor();
@@ -404,7 +509,23 @@
         const resized = faceapi.resizeResults(detection, displaySize);
         const box = resized.detection.box;
 
-        // กรองเฉพาะใบหน้าที่เข้ามาใกล้กล้องพอสมควร (กว้างอย่างน้อย 22% ของหน้าจอ)
+        // โหมดเก็บใบหน้า: แค่ตีกรอบสีฟ้าให้เห็นว่ากล้องจับหน้าชัดแล้วพร้อมกดปุ่มบันทึก
+        if (currentMode === 'ENROLL') {
+          if (box.width < displaySize.width * 0.22) {
+            new faceapi.draw.DrawBox(box, { label: 'ขยับเข้าใกล้กล้องอีกนิด', boxColor: '#ffc107' }).draw(canvas);
+          } else {
+            new faceapi.draw.DrawBox(box, { label: '✓ หน้าชัดแล้ว กดปุ่มบันทึกได้เลย', boxColor: '#0d6efd' }).draw(canvas);
+          }
+          isProcessingFrame = false;
+          return;
+        }
+
+        // โหมดสแกนเช็กชื่อปกติ
+        if (!faceMatcher || isTwinModalOpen) {
+          isProcessingFrame = false;
+          return;
+        }
+
         if (box.width < displaySize.width * 0.22) {
           new faceapi.draw.DrawBox(box, { label: 'กรุณาขยับเข้าใกล้กล้องอีกนิด', boxColor: '#ffc107' }).draw(canvas);
           streakId = "";
@@ -419,7 +540,6 @@
           const st = studentsData.find(s => String(s.id) === match.label);
           const nameText = st ? `${st.grade} เลขที่ ${st.no} ${st.name}` : match.label;
 
-          // นับความนิ่ง: ต้องจับได้คนเดิมติดต่อกัน 3 รอบถึงจะบันทึก
           if (streakId === match.label) {
             streakCount++;
           } else {
@@ -437,7 +557,7 @@
               label: `✓ ${nameText}`, 
               boxColor: '#198754' 
             }).draw(canvas);
-            onScanSuccess(match.label);
+            handleScannedResult(match.label, 'FACE');
           }
         } else {
           streakId = "";
@@ -449,6 +569,61 @@
     }, 350);
   }
 
+  function findTwinGroup(studentId) {
+    const idStr = String(studentId);
+    return TWINS_PAIRS.find(pair => pair.includes(idStr)) || null;
+  }
+
+  function handleScannedResult(studentId, sourceMode) {
+    if (isTwinModalOpen) return;
+    const now = Date.now();
+    if (studentId === lastScannedId && (now - lastScanTime) < 4000) return;
+    lastScannedId = studentId;
+    lastScanTime = now;
+
+    playBeep();
+
+    if (sourceMode === 'FACE') {
+      const twinGroup = findTwinGroup(studentId);
+      if (twinGroup) {
+        openTwinConfirmation(twinGroup);
+        return;
+      }
+    }
+
+    updateStatus(studentId, null);
+  }
+
+  function openTwinConfirmation(twinIds) {
+    isTwinModalOpen = true;
+    const btnArea = document.getElementById('twin-buttons-area');
+    btnArea.innerHTML = '';
+
+    twinIds.forEach(id => {
+      const st = studentsData.find(s => String(s.id) === String(id));
+      const label = st ? `${st.grade} เลขที่ ${st.no} — ${st.name}` : `รหัสนักเรียน ${id}`;
+      const statusBadge = (st && st.status !== 'ยังไม่เช็ก') ? `<span class="badge bg-light text-dark ms-2">เช็กแล้ว (${st.status})</span>` : '';
+      btnArea.innerHTML += `
+        <button class="btn btn-primary btn-lg py-3 fw-bold rounded-3 shadow-sm" onclick="confirmTwin('${id}')">
+          👤 ${label} ${statusBadge}
+        </button>
+      `;
+    });
+
+    twinModalInstance.show();
+  }
+
+  function confirmTwin(selectedId) {
+    twinModalInstance.hide();
+    updateStatus(selectedId, null);
+    setTimeout(() => { isTwinModalOpen = false; }, 1500);
+  }
+
+  function closeTwinModal() {
+    twinModalInstance.hide();
+    setTimeout(() => { isTwinModalOpen = false; }, 1500);
+  }
+
   function loadData() {
     fetch(SCRIPT_URL + "?action=getStudents")
       .then(res => res.json())
@@ -456,6 +631,7 @@
         studentsData = data;
         renderList();
         prepareQRCards();
+        populateEnrollDropdown();
       });
   }
 
@@ -540,16 +716,6 @@
         </div>
       `;
     });
-  }
-
-  function onScanSuccess(decodedText) {
-    const now = Date.now();
-    if (decodedText === lastScannedId && (now - lastScanTime) < 4000) return;
-    lastScannedId = decodedText;
-    lastScanTime = now;
-
-    playBeep();
-    updateStatus(decodedText, null);
   }
 
   function updateStatus(studentId, status, note = '') {
