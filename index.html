@@ -5,163 +5,602 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#0d6efd">
-  <title>ระบบเช็กชื่อสแกนใบหน้า & QR Code ม.1 - ม.3</title>
+  <meta name="theme-color" content="#0f2966">
+  <title>ระบบการมาเรียน โรงเรียนสาขลาสุทธีราอุปถัมภ์</title>
   <link rel="icon" type="image/png" href="./logo.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./logo.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <style>
-    body { 
-      background-color: #f0f2f5; 
-      font-family: 'Sarabun', sans-serif; 
-      padding-bottom: 40px;
+    :root {
+      --blue-dark: #0f2966;
+      --blue-primary: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-light-bg: #eff6ff;
+      --bg-grid: #f1f5f9;
     }
-    .datetime-banner {
-      background: linear-gradient(135deg, #0d6efd, #0043a8);
-      color: white;
-      border-radius: 16px;
-      padding: 14px 16px;
-      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+    body {
+      font-family: 'Sarabun', sans-serif;
+      margin: 0;
+      background-color: var(--bg-grid);
+      background-image: 
+        linear-gradient(to right, rgba(29, 78, 216, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow-x: hidden;
     }
-    .clock-text { font-size: 2rem; font-weight: 700; letter-spacing: 1px; line-height: 1.1; }
-    .date-text { font-size: 0.95rem; opacity: 0.95; }
-    
+
+    /* ==================== หน้าต่างเข้าสู่ระบบ (Login Screen) ==================== */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 860px;
+      background: #fff;
+      border-radius: 24px;
+      box-shadow: 0 12px 35px rgba(15, 41, 102, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: row;
+    }
+    .login-left {
+      width: 46%;
+      background: linear-gradient(160deg, #1e3a8a 0%, #0f2966 100%);
+      background-image: 
+        linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(160deg, #1e3a8a 0%, #0f2966 100%);
+      background-size: 22px 22px, 22px 22px, 100% 100%;
+      color: #fff;
+      padding: 40px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .login-logo-box {
+      width: 128px;
+      height: 128px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      margin-bottom: 24px;
+    }
+    .login-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .login-right {
+      width: 54%;
+      padding: 40px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .role-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .role-tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .role-tab-btn.active {
+      background: var(--blue-primary);
+      border-color: var(--blue-primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .btn-login-submit {
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s;
+    }
+    .btn-login-submit:hover {
+      background: linear-gradient(90deg, #1e40af, #1d4ed8);
+      color: #fff;
+    }
+    @media (max-width: 767.98px) {
+      .login-card { flex-direction: column; }
+      .login-left, .login-right { width: 100%; padding: 28px 22px; }
+      .login-logo-box { width: 96px; height: 96px; margin-bottom: 16px; }
+    }
+
+    /* ==================== โครงสร้างหลักแอดมิน (โทนสีน้ำเงิน) ==================== */
+    .app-wrapper {
+      display: none;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 270px;
+      background: linear-gradient(180deg, #1e3a8a 0%, #0f2966 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+      z-index: 1040;
+    }
+    .sidebar-brand {
+      padding: 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .sidebar-brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #fff;
+      padding: 2px;
+      object-fit: contain;
+    }
+    .sidebar-section-label {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      padding: 16px 20px 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .nav-menu {
+      list-style: none;
+      padding: 0 12px;
+      margin: 0;
+    }
+    .nav-menu li { margin-bottom: 6px; }
+    .nav-menu-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #dbeafe;
+      padding: 11px 16px;
+      border-radius: 50px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .nav-menu-btn:hover {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+    }
+    .nav-menu-btn.active {
+      background: #ffffff;
+      color: #0f2966;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.85rem;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #f8fafc;
+    }
+    .top-bar {
+      background: #fff;
+      padding: 14px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .content-body {
+      padding: 20px 24px;
+      max-width: 1200px;
+      width: 100%;
+    }
+
     .face-cam-wrapper {
       position: relative;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       margin: auto;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
       background: #000;
     }
     #face-video { width: 100%; height: auto; display: block; }
     #face-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 
-    .student-card {
+    .student-row-card {
       background: #fff;
       border-radius: 12px;
-      padding: 12px;
+      padding: 12px 16px;
       margin-bottom: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-      border-left: 5px solid #adb5bd;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .student-card.st-present { border-left-color: #198754; }
-    .student-card.st-late { border-left-color: #ffc107; }
-    .student-card.st-leave { border-left-color: #0dcaf0; }
-    .student-card.st-absent { border-left-color: #dc3545; }
+    .student-row-card.st-present { border-left-color: #16a34a; }
+    .student-row-card.st-late { border-left-color: #eab308; }
+    .student-row-card.st-leave { border-left-color: #0284c7; }
+    .student-row-card.st-absent { border-left-color: #dc2626; }
 
-    .btn-action { flex: 1; padding: 8px 4px; font-weight: 600; font-size: 0.9rem; }
-    .card-qr { break-inside: avoid; border: 1px dashed #999; padding: 10px; text-align: center; background: #fff; }
-    @media print {
-      .no-print { display: none !important; }
-      .print-only { display: block !important; }
-      body { background-color: #fff; }
+    /* ตารางรายเดือนสไตล์ ปพ.5 (โทนสีน้ำเงิน) */
+    .table-wrapper {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
     }
-    .print-only { display: none; }
+    table.attendance-grid {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      font-size: 0.88rem;
+    }
+    .attendance-grid th, .attendance-grid td {
+      border-right: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px 4px;
+    }
+    .sticky-col-1 { position: sticky; left: 0; z-index: 3; width: 46px; min-width: 46px; }
+    .sticky-col-2 { position: sticky; left: 46px; z-index: 3; min-width: 175px; text-align: left !important; padding-left: 10px !important; box-shadow: 3px 0 6px -2px rgba(0,0,0,0.08); }
+    .th-blue { background-color: #1d4ed8 !important; color: #fff; font-weight: 700; }
+    .th-weekend { background-color: #64748b !important; color: #fff; }
+    .th-holiday { background-color: #ef4444 !important; color: #fff; }
+    .td-sticky-body { background-color: #fff; font-weight: 600; }
+    .td-weekend { background-color: #f1f5f9; }
+    .td-holiday { background-color: #fef2f2; }
+
+    .badge-st { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; min-width: 28px; }
+    .st-มา { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .st-สาย { background-color: #fef9c3; color: #a16207; border: 1px solid #fde047; }
+    .st-ลา { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .st-ขาด { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+    .card-qr { break-inside: avoid; border: 1px dashed #999; padding: 12px; text-align: center; background: #fff; border-radius: 8px; }
+
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1035; }
+    @media (max-width: 991.98px) {
+      .sidebar { position: fixed; top: 0; bottom: 0; left: 0; transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .sidebar-overlay.show { display: block; }
+      .content-body { padding: 14px; }
+    }
+    @media print {
+      .sidebar, .top-bar, .no-print, .login-screen { display: none !important; }
+      .content-body { padding: 0; max-width: 100%; }
+      body { background: #fff; }
+    }
   </style>
 </head>
 <body>
 
-<div class="container py-2 px-3 no-print" style="max-width: 600px;">
-  
-  <div class="datetime-banner mb-3">
-    <div class="d-flex justify-content-between align-items-center mb-1">
-      <span class="fw-bold">📋 ระบบเช็กชื่อ ม.1 - ม.3</span>
-      <button class="btn btn-light btn-sm fw-bold text-primary rounded-pill px-3" onclick="window.print()">
-        🖨️ พิมพ์บัตร (<span id="print-label">ทั้งหมด</span>)
+<!-- ========================================================= -->
+<!-- ส่วนที่ 0: หน้าต่างเข้าสู่ระบบ (Login Screen โทนสีน้ำเงิน) -->
+<!-- ========================================================= -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <!-- ฝั่งซ้าย: โลโก้และชื่อโรงเรียนสาขลาสุทธีราอุปถัมภ์ -->
+    <div class="login-left">
+      <div class="login-logo-box">
+        <img src="./logo.png" alt="โลโก้โรงเรียนสาขลาสุทธีราอุปถัมภ์" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'">
+      </div>
+      <h4 class="fw-bold mb-2">ระบบการมาเรียน</h4>
+      <div class="fs-6 mb-3" style="color: #bfdbfe;">ปีการศึกษา 2569</div>
+      <h5 class="fw-bold mb-1">โรงเรียนสาขลาสุทธีราอุปถัมภ์</h5>
+      <div class="small" style="color: #93c5fd;">จังหวัดสมุทรปราการ (ระดับชั้น ม.1 - ม.3)</div>
+    </div>
+
+    <!-- ฝั่งขวา: ฟอร์มเข้าสู่ระบบ -->
+    <div class="login-right">
+      <div class="role-tabs">
+        <button type="button" class="role-tab-btn active" id="tab-admin" onclick="switchLoginRole('ADMIN')">
+          👤 ผู้ดูแลระบบ / ครู
+        </button>
+        <button type="button" class="role-tab-btn" id="tab-student" onclick="switchLoginRole('STUDENT')">
+          🎓 นักเรียน / ผู้ปกครอง
+        </button>
+      </div>
+
+      <!-- ฟอร์มสำหรับแอดมิน/ครู -->
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+        <div class="mb-3">
+          <label class="form-label fw-bold text-secondary">ชื่อผู้ใช้ (Username)</label>
+          <input type="text" id="login-username" class="form-control form-control-lg rounded-3" placeholder="กรอกชื่อผู้ใช้" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold text-secondary">รหัสผ่าน (Password)</label>
+          <div class="input-group input-group-lg">
+            <input type="password" id="login-password" class="form-control rounded-start-3" placeholder="กรอกรหัสผ่าน" required>
+            <button class="btn btn-outline-secondary rounded-end-3" type="button" onclick="togglePasswordVisibility()">👁️</button>
+          </div>
+        </div>
+
+        <div id="login-error" class="alert alert-danger py-2 small fw-bold" style="display: none;">
+          ⚠️ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง
+        </div>
+
+        <button type="submit" class="btn-login-submit mt-2">
+          ↪ เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <!-- หน้าต่างสำหรับนักเรียน/ผู้ปกครอง -->
+      <div id="student-portal-box" style="display: none;" class="text-center py-3">
+        <p class="text-muted mb-4">สำหรับผู้ปกครองและนักเรียนตรวจสอบเวลาเข้าเรียนรายเดือน (ปพ.5) ของนักเรียนชั้น ม.1 - ม.3</p>
+        <a href="./parent.html" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm" style="background:#1d4ed8;">
+          📅 เปิดดูตารางเวลาเข้าเรียน
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center text-muted small mt-3">
+    ระบบการมาเรียน ปีการศึกษา 2569 | โรงเรียนสาขลาสุทธีราอุปถัมภ์
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- ระบบแอดมินหลัก (แสดงเมื่อเข้าสู่ระบบสำเร็จ) -->
+<!-- ========================================================= -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<div class="app-wrapper" id="admin-app">
+  <!-- แถบเมนูด้านซ้ายสีน้ำเงิน -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="./logo.png" alt="โลโก้โรงเรียน" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'">
+      <div>
+        <div class="fw-bold" style="font-size: 0.98rem; line-height: 1.2;">ระบบการมาเรียน</div>
+        <div style="font-size: 0.78rem; color: #bfdbfe;">โรงเรียนสาขลาสุทธีราอุปถัมภ์</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">งานเช็กชื่อประจำวัน (ม.1 - ม.3)</div>
+    <ul class="nav-menu">
+      <li><button class="nav-menu-btn active" id="menu-QR" onclick="navigateMenu('QR')"><span>📷</span> สแกน QR Code</button></li>
+      <li><button class="nav-menu-btn" id="menu-FACE" onclick="navigateMenu('FACE')"><span>😊</span> สแกนใบหน้า (AI)</button></li>
+      <li><button class="nav-menu-btn" id="menu-ENROLL" onclick="navigateMenu('ENROLL')"><span>📸</span> เก็บใบหน้านักเรียน</button></li>
+    </ul>
+
+    <div class="sidebar-section-label">รายงานและทะเบียนเวลาเรียน</div>
+    <ul class="nav-menu">
+      <li><button class="nav-menu-btn" id="menu-MONTHLY" onclick="navigateMenu('MONTHLY')"><span>📅</span> ตารางเวลาเรียนรายเดือน</button></li>
+      <li><button class="nav-menu-btn" id="menu-PRINT" onclick="navigateMenu('PRINT')"><span>🖨️</span> พิมพ์บัตร QR Code</button></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:36px;height:36px;">ครู</div>
+        <div>
+          <div class="fw-bold">ผู้ดูแลระบบ / ครู</div>
+          <div style="font-size: 0.75rem; color: #93c5fd;">โรงเรียนสาขลาสุทธีราอุปถัมภ์</div>
+        </div>
+      </div>
+      <button onclick="handleLogout()" class="btn btn-danger btn-sm w-100 rounded-pill fw-bold">
+        🚪 ออกจากระบบ
       </button>
     </div>
-    <div class="text-center mt-2 pt-2 border-top border-light border-opacity-25">
-      <div id="live-date" class="date-text">กำลังโหลดวันที่...</div>
-      <div id="live-clock" class="clock-text">00:00:00</div>
-    </div>
-  </div>
+  </aside>
 
-  <!-- ปุ่มสลับ 3 โหมด: QR / สแกนใบหน้า / เก็บใบหน้านักเรียน -->
-  <div class="btn-group w-100 mb-2 shadow-sm">
-    <button id="btn-mode-qr" class="btn btn-dark py-2 fw-bold small" onclick="switchMode('QR')">📷 QR Code</button>
-    <button id="btn-mode-face" class="btn btn-outline-dark py-2 fw-bold small" onclick="switchMode('FACE')">😊 สแกนใบหน้า</button>
-    <button id="btn-mode-enroll" class="btn btn-outline-primary py-2 fw-bold small" onclick="switchMode('ENROLL')">📸 เก็บใบหน้า</button>
-  </div>
-
-  <div class="card border-0 shadow-sm rounded-4 mb-3">
-    <div class="card-body text-center p-2">
-      
-      <!-- โหมด QR -->
-      <div id="qr-container">
-        <div id="reader" style="width: 100%; border-radius: 12px; overflow: hidden;"></div>
+  <!-- พื้นที่เนื้อหาด้านขวา -->
+  <div class="main-content">
+    <header class="top-bar no-print">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-outline-primary d-lg-none" onclick="toggleSidebar()">☰ เมนู</button>
+        <div>
+          <h5 class="mb-0 fw-bold text-dark" id="page-title">📷 สแกน QR Code เช็กชื่อเข้าเรียน</h5>
+          <small class="text-muted" id="live-datetime">กำลังโหลดวันเวลา...</small>
+        </div>
       </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3" onclick="loadData()">🔄 รีเฟรชข้อมูล</button>
+        <button class="btn btn-primary btn-sm fw-bold rounded-pill px-3" style="background:#1d4ed8; border:none;" onclick="window.print()">🖨️ พิมพ์หน้านี้</button>
+      </div>
+    </header>
 
-      <!-- โหมดกล้องใบหน้า (ใช้ร่วมกันทั้งสแกนเช็กชื่อ และ เก็บใบหน้า) -->
-      <div id="face-container" style="display: none;">
-        <div class="d-flex justify-content-between align-items-center mb-2 px-1">
-          <span id="db-count-badge" class="badge bg-secondary">ฐานข้อมูลใบหน้า: 0 คน</span>
-          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="toggleCameraFacing()">
-            🔄 สลับกล้องหน้า / หลัง
-          </button>
+    <div class="content-body">
+
+      <!-- หน้า 1: สแกนเช็กชื่อ & เก็บใบหน้า -->
+      <div id="view-attendance">
+        <div class="card border-0 shadow-sm rounded-4 mb-3 no-print">
+          <div class="card-body p-3 text-center">
+            <div id="qr-container">
+              <div id="reader" style="width: 100%; max-width: 420px; margin: auto; border-radius: 12px; overflow: hidden;"></div>
+            </div>
+
+            <div id="face-container" style="display: none;">
+              <div class="d-flex justify-content-between align-items-center mb-2 mx-auto" style="max-width: 420px;">
+                <span id="db-count-badge" class="badge bg-primary">ฐานข้อมูลใบหน้า: 0 คน</span>
+                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="toggleCameraFacing()">
+                  🔄 สลับกล้องหน้า / หลัง
+                </button>
+              </div>
+              <div class="face-cam-wrapper">
+                <video id="face-video" autoplay muted playsinline></video>
+                <canvas id="face-canvas"></canvas>
+              </div>
+
+              <div id="enroll-panel" class="mt-3 p-3 bg-light rounded-3 border text-start mx-auto" style="max-width: 500px; display: none;">
+                <label class="fw-bold small text-primary mb-1">1. เลือกชื่อนักเรียนที่ยืนอยู่หน้ากล้อง:</label>
+                <select id="enroll-student-select" class="form-select form-select-lg mb-2 fw-bold"></select>
+                <div class="d-grid gap-2">
+                  <button id="btn-capture-face" class="btn btn-primary btn-lg fw-bold" style="background:#1d4ed8; border:none;" onclick="captureStudentFace()">
+                    📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)
+                  </button>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-outline-danger btn-sm flex-fill fw-bold" onclick="clearStudentFace()">
+                      🗑️ ล้างใบหน้าเดิมของคนนี้
+                    </button>
+                    <button class="btn btn-success btn-sm flex-fill fw-bold" onclick="downloadUpdatedFaceJson()">
+                      💾 ดาวน์โหลด face_data.json
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="scan-alert" class="alert alert-secondary mt-3 mb-0 py-2 fw-bold small mx-auto" style="max-width: 500px;">กำลังเตรียมระบบกล้อง...</div>
+          </div>
         </div>
 
-        <div class="face-cam-wrapper">
-          <video id="face-video" autoplay muted playsinline></video>
-          <canvas id="face-canvas"></canvas>
+        <div class="row g-2 mb-3 text-center no-print">
+          <div class="col-3"><div class="p-2 bg-success text-white rounded-3 shadow-sm"><small>มาเรียน</small><div id="cnt-present" class="fs-4 fw-bold">0</div></div></div>
+          <div class="col-3"><div class="p-2 bg-warning text-dark rounded-3 shadow-sm"><small>มาสาย</small><div id="cnt-late" class="fs-4 fw-bold">0</div></div></div>
+          <div class="col-3"><div class="p-2 bg-info text-dark rounded-3 shadow-sm"><small>ลา</small><div id="cnt-leave" class="fs-4 fw-bold">0</div></div></div>
+          <div class="col-3"><div class="p-2 bg-danger text-white rounded-3 shadow-sm"><small>ขาด</small><div id="cnt-absent" class="fs-4 fw-bold">0</div></div></div>
         </div>
 
-        <!-- แผงควบคุมเฉพาะตอนเปิดโหมด "เก็บใบหน้า" -->
-        <div id="enroll-panel" class="mt-3 p-3 bg-light rounded-3 border text-start" style="display: none;">
-          <label class="fw-bold small text-primary mb-1">1. เลือกชื่อนักเรียนที่ยืนอยู่หน้ากล้อง:</label>
-          <select id="enroll-student-select" class="form-select form-select-lg mb-2 fw-bold"></select>
-          
-          <div class="d-grid gap-2">
-            <button id="btn-capture-face" class="btn btn-primary btn-lg fw-bold" onclick="captureStudentFace()">
-              📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)
-            </button>
-            <div class="d-flex gap-2">
-              <button class="btn btn-outline-danger btn-sm flex-fill fw-bold" onclick="clearStudentFace()">
-                🗑️ ล้างใบหน้าเดิมของคนนี้
-              </button>
-              <button class="btn btn-success btn-sm flex-fill fw-bold" onclick="downloadUpdatedFaceJson()">
-                💾 ดาวน์โหลด face_data.json
-              </button>
+        <div class="card border-0 shadow-sm rounded-3 mb-3 no-print">
+          <div class="card-body p-2">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <div class="btn-group w-100">
+                  <button class="btn btn-primary grade-btn fw-bold" onclick="selectGrade('ALL', this)">ทั้งหมด</button>
+                  <button class="btn btn-light grade-btn fw-bold" onclick="selectGrade('ม.1', this)">ม.1</button>
+                  <button class="btn btn-light grade-btn fw-bold" onclick="selectGrade('ม.2', this)">ม.2</button>
+                  <button class="btn btn-light grade-btn fw-bold" onclick="selectGrade('ม.3', this)">ม.3</button>
+                </div>
+              </div>
+              <div class="col-md-7 d-flex gap-2">
+                <input type="text" id="search-box" class="form-control" placeholder="🔍 ค้นหาชื่อ หรือ เลขที่..." onkeyup="renderList()">
+                <button class="btn btn-danger text-nowrap fw-bold" onclick="closeAttendance()">ปิดเช็กชื่อ</button>
+              </div>
             </div>
           </div>
-          <div class="mt-2 small text-muted">
-            * แนะนำให้กดบันทึกคนละ 2-3 ครั้ง (หน้าตรง 1 ครั้ง, เอียงซ้าย/ขวาเล็กน้อย 1-2 ครั้ง) แล้วกดปุ่มสีเขียวดาวน์โหลดไฟล์ไปวางทับบน GitHub
-          </div>
+        </div>
+
+        <div id="student-list">
+          <div class="text-center py-4 text-muted">กำลังโหลดรายชื่อนักเรียน...</div>
         </div>
       </div>
 
-      <div id="scan-alert" class="alert alert-secondary mt-2 mb-0 py-2 fw-bold small">กำลังเตรียมระบบกล้อง...</div>
+      <!-- หน้า 2: ตารางเวลาเรียนรายเดือน (โทนสีน้ำเงิน) -->
+      <div id="view-monthly" style="display: none;">
+        <div class="card border-0 shadow-sm rounded-3 mb-3 no-print">
+          <div class="card-body p-3">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-4 d-flex gap-2">
+                <select id="select-month" class="form-select fw-bold" onchange="loadMonthlyData()"></select>
+                <select id="select-year" class="form-select fw-bold" onchange="loadMonthlyData()"></select>
+              </div>
+              <div class="col-md-4">
+                <div class="btn-group w-100">
+                  <button class="btn btn-primary m-grade-btn fw-bold" onclick="filterMonthlyGrade('ALL', this)">ทั้งหมด</button>
+                  <button class="btn btn-outline-primary m-grade-btn fw-bold" onclick="filterMonthlyGrade('ม.1', this)">ม.1</button>
+                  <button class="btn btn-outline-primary m-grade-btn fw-bold" onclick="filterMonthlyGrade('ม.2', this)">ม.2</button>
+                  <button class="btn btn-outline-primary m-grade-btn fw-bold" onclick="filterMonthlyGrade('ม.3', this)">ม.3</button>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <input type="text" id="monthly-search" class="form-control" placeholder="🔍 ค้นหาชื่อ-สกุล หรือ เลขที่..." onkeyup="renderMonthlyTable()">
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-top d-flex flex-wrap gap-3 small text-muted align-items-center">
+              <span><span class="legend-dot" style="background:#1d4ed8;"></span>วันเรียนปกติ</span>
+              <span><span class="legend-dot" style="background:#ef4444;"></span>วันหยุดนักขัตฤกษ์</span>
+              <span><span class="legend-dot" style="background:#64748b;"></span>เสาร์-อาทิตย์</span>
+              <span class="ms-auto">
+                <span class="badge-st st-มา">มา</span>
+                <span class="badge-st st-สาย">สาย</span>
+                <span class="badge-st st-ลา">ลา</span>
+                <span class="badge-st st-ขาด">ขาด</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper mb-4">
+          <div id="monthly-loading" class="text-center py-5 text-muted fw-bold">⏳ กำลังโหลดข้อมูลตารางเวลาเรียน...</div>
+          <table class="attendance-grid" id="grid-table" style="display:none;">
+            <thead id="grid-head"></thead>
+            <tbody id="grid-body"></tbody>
+          </table>
+        </div>
+
+        <div class="mb-2 fw-bold text-primary">🟦 หมายเหตุวันหยุดประจำเดือน</div>
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+          <table class="table table-bordered mb-0 text-center align-middle" style="font-size: 0.9rem;">
+            <thead style="background:#1e3a8a; color:#fff;">
+              <tr>
+                <th style="width: 35%;">วันเดือนปี</th>
+                <th>รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="holiday-notes-body">
+              <tr><td colspan="2" class="text-muted py-3">ไม่มีวันหยุดนักขัตฤกษ์ในเดือนนี้</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- หน้า 3: พิมพ์บัตร QR Code -->
+      <div id="view-print" style="display: none;">
+        <div class="card border-0 shadow-sm rounded-3 mb-3 no-print">
+          <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="btn-group">
+              <button class="btn btn-primary p-grade-btn fw-bold" onclick="selectPrintGrade('ALL', this)">ทั้งหมด</button>
+              <button class="btn btn-outline-primary p-grade-btn fw-bold" onclick="selectPrintGrade('ม.1', this)">ม.1</button>
+              <button class="btn btn-outline-primary p-grade-btn fw-bold" onclick="selectPrintGrade('ม.2', this)">ม.2</button>
+              <button class="btn btn-outline-primary p-grade-btn fw-bold" onclick="selectPrintGrade('ม.3', this)">ม.3</button>
+            </div>
+            <button class="btn btn-success fw-bold px-4" onclick="window.print()">🖨️ สั่งพิมพ์บัตรทันที</button>
+          </div>
+        </div>
+        <h5 class="text-center fw-bold mb-3" id="print-title">บัตร QR Code ประจำตัวนักเรียน โรงเรียนสาขลาสุทธีราอุปถัมภ์</h5>
+        <div class="row g-3" id="qr-print-area"></div>
+      </div>
+
     </div>
   </div>
-
-  <div class="btn-group w-100 mb-3 shadow-sm" role="group">
-    <button class="btn btn-primary grade-btn py-2 fw-bold" onclick="selectGrade('ALL', this)">ทั้งหมด</button>
-    <button class="btn btn-light grade-btn py-2 fw-bold" onclick="selectGrade('ม.1', this)">ม.1</button>
-    <button class="btn btn-light grade-btn py-2 fw-bold" onclick="selectGrade('ม.2', this)">ม.2</button>
-    <button class="btn btn-light grade-btn py-2 fw-bold" onclick="selectGrade('ม.3', this)">ม.3</button>
-  </div>
-
-  <div class="row g-2 mb-3 text-center">
-    <div class="col-3"><div class="p-2 bg-success text-white rounded-3 shadow-sm"><small>มาเรียน</small><div id="cnt-present" class="fs-4 fw-bold">0</div></div></div>
-    <div class="col-3"><div class="p-2 bg-warning text-dark rounded-3 shadow-sm"><small>มาสาย</small><div id="cnt-late" class="fs-4 fw-bold">0</div></div></div>
-    <div class="col-3"><div class="p-2 bg-info text-dark rounded-3 shadow-sm"><small>ลา</small><div id="cnt-leave" class="fs-4 fw-bold">0</div></div></div>
-    <div class="col-3"><div class="p-2 bg-danger text-white rounded-3 shadow-sm"><small>ขาด</small><div id="cnt-absent" class="fs-4 fw-bold">0</div></div></div>
-  </div>
-
-  <div class="d-flex gap-2 mb-3">
-    <input type="text" id="search-box" class="form-control rounded-3" placeholder="🔍 ค้นหาชื่อ หรือ เลขที่..." onkeyup="renderList()">
-    <button class="btn btn-danger rounded-3 text-nowrap fw-bold" onclick="closeAttendance()">ปิดเช็กชื่อ</button>
-  </div>
-
-  <div id="student-list">
-    <div class="text-center py-4 text-muted">กำลังโหลดรายชื่อนักเรียน...</div>
-  </div>
-
 </div>
 
 <!-- หน้าต่างยืนยันคู่ฝาแฝด -->
@@ -182,30 +621,45 @@
   </div>
 </div>
 
-<div class="container print-only">
-  <h4 class="text-center mb-3" id="print-title">บัตร QR Code ประจำตัวนักเรียน</h4>
-  <div class="row g-3" id="qr-print-area"></div>
-</div>
-
 <script>
-  // 1. ⚠️ นำลิงก์ Web App URL จาก Google Apps Script มาวางแทนที่ข้อความด้านล่าง
+  // ⚠️ ตั้งค่ารหัสผ่านแอดมินที่นี่
+  const ADMIN_USER = "admin";
+  const ADMIN_PASS = "1234";
+
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXORnt-WcA1zr4Y1wePG5jtZHpe2owWwk9bT4vj9VVTJEw1zOVKDuZ-8Na3OrzFiRhYg/exec";
   const FACE_DATA_FILE = "./face_data.json";
   const MATCH_THRESHOLD = 0.42;
 
-  // 2. ⚠️ ระบุรหัสคู่ฝาแฝด (ถ้ามี)
   const TWINS_PAIRS = [
     ["2199", "2200"]
   ];
 
+  const THAI_MONTHS = [
+    "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+    "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+  ];
+  const THAI_DAYS_SHORT = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
+  const THAI_DAYS_FULL = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+  const HOLIDAYS = {
+    "1-1": "วันขึ้นปีใหม่", "4-6": "วันจักรี",
+    "4-13": "วันสงกรานต์", "4-14": "วันสงกรานต์", "4-15": "วันสงกรานต์",
+    "5-4": "วันฉัตรมงคล", "6-3": "วันเฉลิมพระชนมพรรษา สมเด็จพระนางเจ้าฯ พระบรมราชินี",
+    "7-28": "วันเฉลิมพระชนมพรรษา พระบาทสมเด็จพระเจ้าอยู่หัว", "8-12": "วันแม่แห่งชาติ",
+    "10-13": "วันนวมินทรมหาราช", "10-23": "วันปิยมหาราช",
+    "12-5": "วันพ่อแห่งชาติ", "12-10": "วันรัฐธรรมนูญ", "12-31": "วันสิ้นปี"
+  };
+
   let studentsData = [];
-  let faceDatabase = []; // เก็บโครงสร้าง [{ label: "2199", descriptors: [[...], [...]] }]
+  let monthlyStudents = [];
+  let faceDatabase = [];
   let currentGrade = 'ALL';
-  let currentMode = 'QR';
-  let cameraFacing = 'user'; // ค่าเริ่มต้นเป็นกล้องหน้า (เหมาะสำหรับให้นักเรียนยืนสแกนและเก็บหน้า)
+  let monthlyGrade = 'ALL';
+  let printGrade = 'ALL';
+  let activeMenu = 'QR';
+  let cameraFacing = 'user';
+
   let lastScannedId = "";
   let lastScanTime = 0;
-
   let streakId = "";
   let streakCount = 0;
   let isProcessingFrame = false;
@@ -220,65 +674,120 @@
 
   window.onload = () => {
     twinModalInstance = new bootstrap.Modal(document.getElementById('twinModal'));
+    // ตรวจสอบว่าเคยล็อกอินค้างไว้ในเครื่องนี้หรือไม่
+    if (sessionStorage.getItem('sakhla_admin_logged_in') === 'true') {
+      showAdminDashboard();
+    }
+  };
+
+  // ==================== ระบบ Login / Logout ====================
+  function switchLoginRole(role) {
+    if (role === 'ADMIN') {
+      document.getElementById('tab-admin').classList.add('active');
+      document.getElementById('tab-student').classList.remove('active');
+      document.getElementById('admin-login-form').style.display = 'block';
+      document.getElementById('student-portal-box').style.display = 'none';
+    } else {
+      document.getElementById('tab-admin').classList.remove('active');
+      document.getElementById('tab-student').classList.add('active');
+      document.getElementById('admin-login-form').style.display = 'none';
+      document.getElementById('student-portal-box').style.display = 'block';
+    }
+  }
+
+  function togglePasswordVisibility() {
+    const pwdInput = document.getElementById('login-password');
+    pwdInput.type = (pwdInput.type === 'password') ? 'text' : 'password';
+  }
+
+  function handleAdminLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('login-username').value.trim();
+    const pass = document.getElementById('login-password').value.trim();
+
+    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      sessionStorage.setItem('sakhla_admin_logged_in', 'true');
+      document.getElementById('login-error').style.display = 'none';
+      showAdminDashboard();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+
+  function showAdminDashboard() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-app').style.display = 'flex';
     updateDateTime();
     setInterval(updateDateTime, 1000);
+    initMonthYearSelectors();
     loadData();
     startQRMode();
     preloadFaceAI();
-  };
+  }
+
+  async function handleLogout() {
+    if (!confirm("ต้องการออกจากระบบใช่หรือไม่?")) return;
+    await stopAllCameras();
+    sessionStorage.removeItem('sakhla_admin_logged_in');
+    document.getElementById('admin-app').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('login-password').value = '';
+  }
+
+  // ==================== การจัดการหน้าเมนูและระบบเช็กชื่อ ====================
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+    document.getElementById('sidebar-overlay').classList.toggle('show');
+  }
 
   function updateDateTime() {
     const now = new Date();
-    const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('live-date').innerText = now.toLocaleDateString('th-TH', dateOptions);
-    document.getElementById('live-clock').innerText = now.toLocaleTimeString('th-TH', { hour12: false }) + ' น.';
+    const dStr = now.toLocaleDateString('th-TH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const tStr = now.toLocaleTimeString('th-TH', { hour12: false });
+    document.getElementById('live-datetime').innerText = `${dStr} | เวลา ${tStr} น.`;
   }
 
-  async function preloadFaceAI() {
-    try {
-      const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
-      await Promise.all([
-        faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
-        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-      ]);
-      faceModelsLoaded = true;
+  async function navigateMenu(menu) {
+    if (window.innerWidth < 992) {
+      document.getElementById('sidebar').classList.remove('show');
+      document.getElementById('sidebar-overlay').classList.remove('show');
+    }
+    const prevMenu = activeMenu;
+    activeMenu = menu;
 
-      // โหลดฐานข้อมูลใบหน้าที่มีอยู่เดิม (ถ้ามี)
-      const res = await fetch(FACE_DATA_FILE + "?v=" + Date.now());
-      if (res.ok) {
-        faceDatabase = await res.json();
-        rebuildFaceMatcher();
-      }
-    } catch (e) {}
-  }
+    document.querySelectorAll('.nav-menu-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('menu-' + menu).classList.add('active');
 
-  function rebuildFaceMatcher() {
-    document.getElementById('db-count-badge').innerText = `ฐานข้อมูลใบหน้า: ${faceDatabase.length} คน`;
-    if (faceDatabase.length === 0) {
-      faceMatcher = null;
+    document.getElementById('view-attendance').style.display = 'none';
+    document.getElementById('view-monthly').style.display = 'none';
+    document.getElementById('view-print').style.display = 'none';
+
+    const titles = {
+      'QR': '📷 สแกน QR Code เช็กชื่อเข้าเรียน',
+      'FACE': '😊 สแกนใบหน้า (AI) เช็กชื่อเข้าเรียน',
+      'ENROLL': '📸 เก็บใบหน้านักเรียนลงฐานข้อมูล',
+      'MONTHLY': '📅 ตารางบันทึกเวลาเรียนรายเดือน (ปพ.5)',
+      'PRINT': '🖨️ พิมพ์บัตร QR Code ประจำตัวนักเรียน'
+    };
+    document.getElementById('page-title').innerText = titles[menu];
+
+    if (menu === 'MONTHLY') {
+      await stopAllCameras();
+      document.getElementById('view-monthly').style.display = 'block';
+      loadMonthlyData();
       return;
     }
-    const labeledDescriptors = faceDatabase.map(item => 
-      new faceapi.LabeledFaceDescriptors(String(item.label), item.descriptors.map(d => new Float32Array(d)))
-    );
-    faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, MATCH_THRESHOLD);
-    populateEnrollDropdown();
-  }
+    if (menu === 'PRINT') {
+      await stopAllCameras();
+      document.getElementById('view-print').style.display = 'block';
+      prepareQRCards();
+      return;
+    }
 
-  async function switchMode(mode) {
-    if (currentMode === mode) return;
-    const prevMode = currentMode;
-    currentMode = mode;
-    streakId = "";
-    streakCount = 0;
+    document.getElementById('view-attendance').style.display = 'block';
+    streakId = ""; streakCount = 0;
 
-    // อัปเดตสีปุ่ม
-    document.getElementById('btn-mode-qr').className = (mode === 'QR') ? 'btn btn-dark py-2 fw-bold small' : 'btn btn-outline-dark py-2 fw-bold small';
-    document.getElementById('btn-mode-face').className = (mode === 'FACE') ? 'btn btn-dark py-2 fw-bold small' : 'btn btn-outline-dark py-2 fw-bold small';
-    document.getElementById('btn-mode-enroll').className = (mode === 'ENROLL') ? 'btn btn-primary py-2 fw-bold small' : 'btn btn-outline-primary py-2 fw-bold small';
-
-    if (mode === 'QR') {
+    if (menu === 'QR') {
       await stopAllCameras();
       document.getElementById('qr-container').style.display = 'block';
       document.getElementById('face-container').style.display = 'none';
@@ -287,341 +796,16 @@
     } else {
       document.getElementById('qr-container').style.display = 'none';
       document.getElementById('face-container').style.display = 'block';
-      document.getElementById('enroll-panel').style.display = (mode === 'ENROLL') ? 'block' : 'none';
-      
-      if (mode === 'ENROLL') populateEnrollDropdown();
+      document.getElementById('enroll-panel').style.display = (menu === 'ENROLL') ? 'block' : 'none';
+      if (menu === 'ENROLL') populateEnrollDropdown();
 
-      // หากเปิดกล้องใบหน้าอยู่แล้ว ไม่ต้องปิดเปิดกล้องใหม่แค่สลับการทำงาน
-      if (prevMode === 'QR' || !videoStream) {
+      if ((prevMenu !== 'FACE' && prevMenu !== 'ENROLL') || !videoStream) {
         await stopAllCameras();
         startFaceCamera();
       } else {
         updateAlertForFaceMode();
       }
     }
-  }
-
-  function updateAlertForFaceMode() {
-    const alertBox = document.getElementById('scan-alert');
-    if (currentMode === 'ENROLL') {
-      alertBox.className = 'alert alert-primary mt-2 mb-0 py-2 fw-bold small';
-      alertBox.innerText = '📸 เลือกชื่อนักเรียนด้านบน แล้วหันหน้าเข้ากล้องกดปุ่ม "บันทึกใบหน้าคนนี้"';
-    } else if (!faceMatcher) {
-      alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
-      alertBox.innerText = '⚠️ ยังไม่มีข้อมูลใบหน้า กดแท็บ "📸 เก็บใบหน้า" เพื่อบันทึกใบหน้านักเรียนก่อนครับ';
-    } else {
-      alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
-      alertBox.innerText = '😊 พร้อมสแกน! มองกล้องนิ่งๆ ประมาณ 1 วินาที';
-    }
-  }
-
-  async function toggleCameraFacing() {
-    cameraFacing = (cameraFacing === 'environment') ? 'user' : 'environment';
-    await stopAllCameras();
-    startFaceCamera();
-  }
-
-  async function stopAllCameras() {
-    if (html5QrCode) {
-      try { await html5QrCode.stop(); } catch (e) {}
-    }
-    if (faceInterval) clearInterval(faceInterval);
-    if (videoStream) {
-      videoStream.getTracks().forEach(track => track.stop());
-      videoStream = null;
-    }
-  }
-
-  function startQRMode() {
-    const alertBox = document.getElementById('scan-alert');
-    html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 220, height: 220 } },
-      (decodedText) => handleScannedResult(decodedText, 'QR')
-    ).then(() => {
-      alertBox.className = 'alert alert-info mt-2 mb-0 py-2 fw-bold small';
-      alertBox.innerText = '📷 กล้อง QR พร้อมใช้งาน! ส่องบัตรนักเรียนได้เลย';
-    }).catch(() => {
-      alertBox.className = 'alert alert-secondary mt-2 mb-0 py-2 small';
-      alertBox.innerText = 'โหมดคอมพิวเตอร์ (เปิดบนมือถือเพื่อใช้งานกล้องสด)';
-    });
-  }
-
-  async function startFaceCamera() {
-    const alertBox = document.getElementById('scan-alert');
-    try {
-      const video = document.getElementById('face-video');
-      video.style.transform = (cameraFacing === 'user') ? 'scaleX(-1)' : 'none';
-      
-      videoStream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: cameraFacing, width: { ideal: 640 }, height: { ideal: 480 } } 
-      });
-      video.srcObject = videoStream;
-
-      if (!faceModelsLoaded) {
-        alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
-        alertBox.innerText = '⏳ กำลังโหลดโมเดล AI...';
-        await preloadFaceAI();
-      }
-
-      updateAlertForFaceMode();
-      detectFaceLoop(video);
-    } catch (err) {
-      alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 small';
-      alertBox.innerText = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
-    }
-  }
-
-  // เติมรายชื่อนักเรียนลงใน Dropdown ของหน้าเก็บใบหน้า พร้อมแสดงจำนวนมุมที่เก็บไปแล้ว
-  function populateEnrollDropdown() {
-    const select = document.getElementById('enroll-student-select');
-    if (!select) return;
-    const currentSelected = select.value;
-    select.innerHTML = '';
-
-    studentsData.forEach(s => {
-      const existing = faceDatabase.find(item => String(item.label) === String(s.id));
-      const count = existing ? existing.descriptors.length : 0;
-      const statusMark = count > 0 ? `✅ (เก็บแล้ว ${count} มุม)` : `❌ (ยังไม่เก็บ)`;
-      select.innerHTML += `<option value="${s.id}">[${s.grade}] เลขที่ ${s.no} ${s.name} ${statusMark}</option>`;
-    });
-
-    if (currentSelected) select.value = currentSelected;
-  }
-
-  // กดถ่ายและเก็บค่าใบหน้าสดหน้ากล้องทันที
-  async function captureStudentFace() {
-    const select = document.getElementById('enroll-student-select');
-    const studentId = select.value;
-    if (!studentId) return;
-
-    const btn = document.getElementById('btn-capture-face');
-    const alertBox = document.getElementById('scan-alert');
-    const video = document.getElementById('face-video');
-
-    btn.disabled = true;
-    btn.innerText = '⏳ กำลังสกัดจุดใบหน้า...';
-
-    try {
-      const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 }))
-        .withFaceLandmarks()
-        .withFaceDescriptor();
-
-      if (!detection) {
-        alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 fw-bold small';
-        alertBox.innerText = '⚠️ ไม่พบใบหน้าชัดเจนในกล้อง กรุณามองตรงและขยับเข้าใกล้กล้องอีกนิดครับ';
-        btn.disabled = false;
-        btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
-        return;
-      }
-
-      const newDescriptor = Array.from(detection.descriptor);
-      const existingIdx = faceDatabase.findIndex(item => String(item.label) === String(studentId));
-
-      if (existingIdx !== -1) {
-        faceDatabase[existingIdx].descriptors.push(newDescriptor);
-      } else {
-        faceDatabase.push({
-          label: String(studentId),
-          descriptors: [newDescriptor]
-        });
-      }
-
-      playBeep();
-      rebuildFaceMatcher();
-
-      const st = studentsData.find(s => String(s.id) === String(studentId));
-      const totalAngles = faceDatabase.find(item => String(item.label) === String(studentId)).descriptors.length;
-
-      alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
-      alertBox.innerText = `✅ บันทึกใบหน้าของ [${st ? st.name : studentId}] สำเร็จ! (สะสม ${totalAngles} มุม)`;
-    } catch (e) {
-      alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 small';
-      alertBox.innerText = 'เกิดข้อผิดพลาด: ' + e.message;
-    }
-
-    btn.disabled = false;
-    btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
-  }
-
-  // ล้างข้อมูลใบหน้าเดิมของนักเรียนที่เลือก (กรณีต้องการเก็บใหม่ตั้งแต่ต้น)
-  function clearStudentFace() {
-    const select = document.getElementById('enroll-student-select');
-    const studentId = select.value;
-    if (!studentId) return;
-
-    const st = studentsData.find(s => String(s.id) === String(studentId));
-    if (!confirm(`ต้องการลบข้อมูลใบหน้าเดิมทั้งหมดของ [${st ? st.name : studentId}] เพื่อเก็บใหม่ใช่หรือไม่?`)) return;
-
-    faceDatabase = faceDatabase.filter(item => String(item.label) !== String(studentId));
-    rebuildFaceMatcher();
-
-    const alertBox = document.getElementById('scan-alert');
-    alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
-    alertBox.innerText = `🗑️ ลบข้อมูลใบหน้าของ [${st ? st.name : studentId}] เรียบร้อยแล้ว สามารถกดบันทึกใหม่ได้เลย`;
-  }
-
-  // ดาวน์โหลดไฟล์ face_data.json ที่อัปเดตแล้วลงเครื่อง
-  function downloadUpdatedFaceJson() {
-    if (faceDatabase.length === 0) {
-      alert("ยังไม่มีข้อมูลใบหน้าในระบบเลยครับ กรุณากดบันทึกใบหน้านักเรียนก่อน");
-      return;
-    }
-    const blob = new Blob([JSON.stringify(faceDatabase)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "face_data.json";
-    a.click();
-
-    const alertBox = document.getElementById('scan-alert');
-    alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
-    alertBox.innerText = `💾 ดาวน์โหลดไฟล์ face_data.json (${faceDatabase.length} คน) เรียบร้อย! นำไฟล์นี้ไปอัปโหลดวางทับบน GitHub ได้เลย`;
-  }
-
-  function detectFaceLoop(video) {
-    const canvas = document.getElementById('face-canvas');
-    
-    faceInterval = setInterval(async () => {
-      if ((currentMode !== 'FACE' && currentMode !== 'ENROLL') || video.paused || video.ended || isProcessingFrame) return;
-      if (video.clientWidth === 0 || video.clientHeight === 0) return;
-
-      isProcessingFrame = true;
-      try {
-        const displaySize = { width: video.clientWidth, height: video.clientHeight };
-        faceapi.matchDimensions(canvas, displaySize);
-
-        const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 }))
-          .withFaceLandmarks()
-          .withFaceDescriptor();
-        
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!detection) {
-          streakId = "";
-          streakCount = 0;
-          isProcessingFrame = false;
-          return;
-        }
-
-        const resized = faceapi.resizeResults(detection, displaySize);
-        const box = resized.detection.box;
-
-        // โหมดเก็บใบหน้า: แค่ตีกรอบสีฟ้าให้เห็นว่ากล้องจับหน้าชัดแล้วพร้อมกดปุ่มบันทึก
-        if (currentMode === 'ENROLL') {
-          if (box.width < displaySize.width * 0.22) {
-            new faceapi.draw.DrawBox(box, { label: 'ขยับเข้าใกล้กล้องอีกนิด', boxColor: '#ffc107' }).draw(canvas);
-          } else {
-            new faceapi.draw.DrawBox(box, { label: '✓ หน้าชัดแล้ว กดปุ่มบันทึกได้เลย', boxColor: '#0d6efd' }).draw(canvas);
-          }
-          isProcessingFrame = false;
-          return;
-        }
-
-        // โหมดสแกนเช็กชื่อปกติ
-        if (!faceMatcher || isTwinModalOpen) {
-          isProcessingFrame = false;
-          return;
-        }
-
-        if (box.width < displaySize.width * 0.22) {
-          new faceapi.draw.DrawBox(box, { label: 'กรุณาขยับเข้าใกล้กล้องอีกนิด', boxColor: '#ffc107' }).draw(canvas);
-          streakId = "";
-          streakCount = 0;
-          isProcessingFrame = false;
-          return;
-        }
-
-        const match = faceMatcher.findBestMatch(resized.descriptor);
-        
-        if (match.label !== 'unknown') {
-          const st = studentsData.find(s => String(s.id) === match.label);
-          const nameText = st ? `${st.grade} เลขที่ ${st.no} ${st.name}` : match.label;
-
-          if (streakId === match.label) {
-            streakCount++;
-          } else {
-            streakId = match.label;
-            streakCount = 1;
-          }
-
-          if (streakCount < 3) {
-            new faceapi.draw.DrawBox(box, { 
-              label: `กำลังยืนยัน (${streakCount}/3): ${nameText}`, 
-              boxColor: '#0dcaf0' 
-            }).draw(canvas);
-          } else {
-            new faceapi.draw.DrawBox(box, { 
-              label: `✓ ${nameText}`, 
-              boxColor: '#198754' 
-            }).draw(canvas);
-            handleScannedResult(match.label, 'FACE');
-          }
-        } else {
-          streakId = "";
-          streakCount = 0;
-          new faceapi.draw.DrawBox(box, { label: 'ไม่พบข้อมูลในระบบ', boxColor: '#dc3545' }).draw(canvas);
-        }
-      } catch (e) {}
-      isProcessingFrame = false;
-    }, 350);
-  }
-
-  function findTwinGroup(studentId) {
-    const idStr = String(studentId);
-    return TWINS_PAIRS.find(pair => pair.includes(idStr)) || null;
-  }
-
-  function handleScannedResult(studentId, sourceMode) {
-    if (isTwinModalOpen) return;
-    const now = Date.now();
-    if (studentId === lastScannedId && (now - lastScanTime) < 4000) return;
-    lastScannedId = studentId;
-    lastScanTime = now;
-
-    playBeep();
-
-    if (sourceMode === 'FACE') {
-      const twinGroup = findTwinGroup(studentId);
-      if (twinGroup) {
-        openTwinConfirmation(twinGroup);
-        return;
-      }
-    }
-
-    updateStatus(studentId, null);
-  }
-
-  function openTwinConfirmation(twinIds) {
-    isTwinModalOpen = true;
-    const btnArea = document.getElementById('twin-buttons-area');
-    btnArea.innerHTML = '';
-
-    twinIds.forEach(id => {
-      const st = studentsData.find(s => String(s.id) === String(id));
-      const label = st ? `${st.grade} เลขที่ ${st.no} — ${st.name}` : `รหัสนักเรียน ${id}`;
-      const statusBadge = (st && st.status !== 'ยังไม่เช็ก') ? `<span class="badge bg-light text-dark ms-2">เช็กแล้ว (${st.status})</span>` : '';
-      btnArea.innerHTML += `
-        <button class="btn btn-primary btn-lg py-3 fw-bold rounded-3 shadow-sm" onclick="confirmTwin('${id}')">
-          👤 ${label} ${statusBadge}
-        </button>
-      `;
-    });
-
-    twinModalInstance.show();
-  }
-
-  function confirmTwin(selectedId) {
-    twinModalInstance.hide();
-    updateStatus(selectedId, null);
-    setTimeout(() => { isTwinModalOpen = false; }, 1500);
-  }
-
-  function closeTwinModal() {
-    twinModalInstance.hide();
-    setTimeout(() => { isTwinModalOpen = false; }, 1500);
   }
 
   function loadData() {
@@ -632,20 +816,17 @@
         renderList();
         prepareQRCards();
         populateEnrollDropdown();
+      })
+      .catch(() => {
+        document.getElementById('student-list').innerHTML = `<div class="alert alert-danger">⚠️ ไม่สามารถดึงรายชื่อนักเรียนได้ กรุณาตรวจสอบ Google Apps Script</div>`;
       });
   }
 
   function selectGrade(grade, btn) {
     currentGrade = grade;
-    document.querySelectorAll('.grade-btn').forEach(b => {
-      b.classList.remove('btn-primary');
-      b.classList.add('btn-light');
-    });
-    btn.classList.remove('btn-light');
-    btn.classList.add('btn-primary');
-    document.getElementById('print-label').innerText = (grade === 'ALL') ? 'ทั้งหมด' : grade;
+    document.querySelectorAll('.grade-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-light'); });
+    btn.classList.remove('btn-light'); btn.classList.add('btn-primary');
     renderList();
-    prepareQRCards();
   }
 
   function renderList() {
@@ -663,29 +844,28 @@
 
       if (!s.name.toLowerCase().includes(keyword) && !String(s.no).includes(keyword)) return;
 
-      let cardBorder = '';
-      let badge = 'bg-secondary';
+      let cardBorder = '', badge = 'bg-secondary';
       if (s.status === 'มาเรียน') { cardBorder = 'st-present'; badge = 'bg-success'; }
       else if (s.status === 'มาสาย') { cardBorder = 'st-late'; badge = 'bg-warning text-dark'; }
       else if (s.status === 'ลา') { cardBorder = 'st-leave'; badge = 'bg-info text-dark'; }
       else if (s.status === 'ขาดเรียน') { cardBorder = 'st-absent'; badge = 'bg-danger'; }
 
       listArea.innerHTML += `
-        <div class="student-card ${cardBorder}">
-          <div class="d-flex justify-content-between align-items-start mb-2">
-            <div>
-              <span class="badge bg-dark me-1">${s.grade}</span>
-              <span class="fw-bold text-primary">เลขที่ ${s.no}</span>
-              <div class="fw-bold fs-6 mt-1">${s.name}</div>
-              <small class="text-muted">รหัส: ${s.id} | เวลาสแกน: ${s.time}</small>
-            </div>
-            <span class="badge ${badge} px-2 py-2 fs-6">${s.status}</span>
+        <div class="student-row-card ${cardBorder}">
+          <div>
+            <span class="badge bg-dark me-1">${s.grade}</span>
+            <span class="fw-bold text-primary">เลขที่ ${s.no}</span>
+            <span class="fw-bold ms-2">${s.name}</span>
+            <div class="small text-muted">รหัส: ${s.id} | เวลาสแกน: ${s.time}</div>
           </div>
-          <div class="d-flex gap-1 mt-2">
-            <button class="btn btn-outline-success btn-action" onclick="updateStatus('${s.id}', 'มาเรียน')">มา</button>
-            <button class="btn btn-outline-warning btn-action" onclick="updateStatus('${s.id}', 'มาสาย')">สาย</button>
-            <button class="btn btn-outline-info btn-action" onclick="manualLeave('${s.id}')">ลา</button>
-            <button class="btn btn-outline-danger btn-action" onclick="updateStatus('${s.id}', 'ขาดเรียน')">ขาด</button>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge ${badge} px-2 py-2">${s.status}</span>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-success fw-bold" onclick="updateStatus('${s.id}', 'มาเรียน')">มา</button>
+              <button class="btn btn-outline-warning fw-bold" onclick="updateStatus('${s.id}', 'มาสาย')">สาย</button>
+              <button class="btn btn-outline-info fw-bold" onclick="manualLeave('${s.id}')">ลา</button>
+              <button class="btn btn-outline-danger fw-bold" onclick="updateStatus('${s.id}', 'ขาดเรียน')">ขาด</button>
+            </div>
           </div>
         </div>`;
     });
@@ -696,31 +876,9 @@
     document.getElementById('cnt-absent').innerText = cA;
   }
 
-  function prepareQRCards() {
-    const area = document.getElementById('qr-print-area');
-    const title = document.getElementById('print-title');
-    title.innerText = (currentGrade === 'ALL') ? 'บัตร QR Code ประจำตัวนักเรียน (ม.1 - ม.3)' : `บัตร QR Code ประจำตัวนักเรียนชั้น ${currentGrade}`;
-    area.innerHTML = '';
-
-    const filtered = studentsData.filter(s => currentGrade === 'ALL' || s.grade === currentGrade);
-    filtered.forEach(s => {
-      const qrUrl = `https://quickchart.io/qr?size=120&text=${encodeURIComponent(s.id)}`;
-      area.innerHTML += `
-        <div class="col-3">
-          <div class="card-qr">
-            <img src="${qrUrl}" width="100" height="100" alt="${s.id}">
-            <div class="fw-bold mt-1">${s.grade} เลขที่ ${s.no}</div>
-            <div style="font-size: 12px;">${s.name}</div>
-            <small class="text-muted">${s.id}</small>
-          </div>
-        </div>
-      `;
-    });
-  }
-
   function updateStatus(studentId, status, note = '') {
     const alertBox = document.getElementById('scan-alert');
-    alertBox.className = 'alert alert-warning mt-2 mb-0 py-2 fw-bold small';
+    alertBox.className = 'alert alert-warning mt-3 mb-0 py-2 fw-bold small mx-auto';
     alertBox.innerText = `กำลังบันทึก ${studentId}...`;
 
     fetch(SCRIPT_URL, {
@@ -730,16 +888,12 @@
     .then(res => res.json())
     .then(res => {
       if (res.success) {
-        alertBox.className = 'alert alert-success mt-2 mb-0 py-2 fw-bold small';
+        alertBox.className = 'alert alert-success mt-3 mb-0 py-2 fw-bold small mx-auto';
         alertBox.innerText = `✓ [${res.student.grade}] เลขที่ ${res.student.no} ${res.student.name} (${res.status} - ${res.time})`;
         const idx = studentsData.findIndex(s => s.id === res.student.id);
-        if (idx !== -1) {
-          studentsData[idx].status = res.status;
-          studentsData[idx].time = res.time;
-          renderList();
-        }
+        if (idx !== -1) { studentsData[idx].status = res.status; studentsData[idx].time = res.time; renderList(); }
       } else {
-        alertBox.className = 'alert alert-danger mt-2 mb-0 py-2 fw-bold small';
+        alertBox.className = 'alert alert-danger mt-3 mb-0 py-2 fw-bold small mx-auto';
         alertBox.innerText = res.message;
       }
     });
@@ -753,15 +907,365 @@
   function closeAttendance() {
     const labelText = (currentGrade === 'ALL') ? 'ทั้งหมดทุกชั้น' : `ชั้น ${currentGrade}`;
     if (!confirm(`ยืนยันปรับสถานะคนที่ยังไม่เช็กชื่อของ [${labelText}] เป็น 'ขาดเรียน' ใช่หรือไม่?`)) return;
-    
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      body: JSON.stringify({ action: 'close', grade: currentGrade })
-    })
-    .then(res => res.json())
-    .then(res => {
-      alert(`ปรับสถานะเป็นขาดเรียนเรียบร้อยแล้วจำนวน ${res.count} คน`);
-      loadData();
+    fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'close', grade: currentGrade }) })
+      .then(res => res.json())
+      .then(res => { alert(`ปรับสถานะเป็นขาดเรียนเรียบร้อยแล้วจำนวน ${res.count} คน`); loadData(); });
+  }
+
+  async function stopAllCameras() {
+    if (html5QrCode) { try { await html5QrCode.stop(); } catch (e) {} }
+    if (faceInterval) clearInterval(faceInterval);
+    if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
+  }
+
+  function startQRMode() {
+    const alertBox = document.getElementById('scan-alert');
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, (decodedText) => handleScannedResult(decodedText, 'QR'))
+      .then(() => { alertBox.className = 'alert alert-info mt-3 mb-0 py-2 fw-bold small mx-auto'; alertBox.innerText = '📷 กล้อง QR พร้อมใช้งาน! ส่องบัตรนักเรียนได้เลย'; })
+      .catch(() => { alertBox.className = 'alert alert-secondary mt-3 mb-0 py-2 small mx-auto'; alertBox.innerText = 'โหมดคอมพิวเตอร์ (เปิดบนมือถือเพื่อใช้งานกล้องสแกน)'; });
+  }
+
+  async function preloadFaceAI() {
+    try {
+      const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+      await Promise.all([
+        faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+        faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+        faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+      ]);
+      faceModelsLoaded = true;
+      const res = await fetch(FACE_DATA_FILE + "?v=" + Date.now());
+      if (res.ok) { faceDatabase = await res.json(); rebuildFaceMatcher(); }
+    } catch (e) {}
+  }
+
+  function rebuildFaceMatcher() {
+    document.getElementById('db-count-badge').innerText = `ฐานข้อมูลใบหน้า: ${faceDatabase.length} คน`;
+    if (faceDatabase.length === 0) { faceMatcher = null; return; }
+    const labeledDescriptors = faceDatabase.map(item => new faceapi.LabeledFaceDescriptors(String(item.label), item.descriptors.map(d => new Float32Array(d))));
+    faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, MATCH_THRESHOLD);
+    populateEnrollDropdown();
+  }
+
+  function updateAlertForFaceMode() {
+    const alertBox = document.getElementById('scan-alert');
+    if (activeMenu === 'ENROLL') {
+      alertBox.className = 'alert alert-primary mt-3 mb-0 py-2 fw-bold small mx-auto';
+      alertBox.innerText = '📸 เลือกชื่อนักเรียนด้านบน แล้วหันหน้าเข้ากล้องกดปุ่ม "บันทึกใบหน้าคนนี้"';
+    } else if (!faceMatcher) {
+      alertBox.className = 'alert alert-warning mt-3 mb-0 py-2 fw-bold small mx-auto';
+      alertBox.innerText = '⚠️ ยังไม่มีข้อมูลใบหน้า กดเมนู "📸 เก็บใบหน้านักเรียน" ด้านซ้ายเพื่อบันทึกก่อนครับ';
+    } else {
+      alertBox.className = 'alert alert-success mt-3 mb-0 py-2 fw-bold small mx-auto';
+      alertBox.innerText = '😊 พร้อมสแกน! มองกล้องนิ่งๆ ประมาณ 1 วินาที';
+    }
+  }
+
+  async function toggleCameraFacing() {
+    cameraFacing = (cameraFacing === 'environment') ? 'user' : 'environment';
+    await stopAllCameras();
+    startFaceCamera();
+  }
+
+  async function startFaceCamera() {
+    const alertBox = document.getElementById('scan-alert');
+    try {
+      const video = document.getElementById('face-video');
+      video.style.transform = (cameraFacing === 'user') ? 'scaleX(-1)' : 'none';
+      videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cameraFacing, width: { ideal: 640 }, height: { ideal: 480 } } });
+      video.srcObject = videoStream;
+      if (!faceModelsLoaded) {
+        alertBox.className = 'alert alert-warning mt-3 mb-0 py-2 fw-bold small mx-auto';
+        alertBox.innerText = '⏳ กำลังโหลดโมเดล AI...';
+        await preloadFaceAI();
+      }
+      updateAlertForFaceMode();
+      detectFaceLoop(video);
+    } catch (err) {
+      alertBox.className = 'alert alert-danger mt-3 mb-0 py-2 small mx-auto';
+      alertBox.innerText = 'ไม่สามารถเปิดกล้องได้: ' + err.message;
+    }
+  }
+
+  function populateEnrollDropdown() {
+    const select = document.getElementById('enroll-student-select');
+    if (!select) return;
+    const currentSelected = select.value;
+    select.innerHTML = '';
+    studentsData.forEach(s => {
+      const existing = faceDatabase.find(item => String(item.label) === String(s.id));
+      const count = existing ? existing.descriptors.length : 0;
+      const statusMark = count > 0 ? `✅ (${count} มุม)` : `❌ (ยังไม่เก็บ)`;
+      select.innerHTML += `<option value="${s.id}">[${s.grade}] เลขที่ ${s.no} ${s.name} ${statusMark}</option>`;
+    });
+    if (currentSelected) select.value = currentSelected;
+  }
+
+  async function captureStudentFace() {
+    const select = document.getElementById('enroll-student-select');
+    const studentId = select.value;
+    if (!studentId) return;
+    const btn = document.getElementById('btn-capture-face');
+    const alertBox = document.getElementById('scan-alert');
+    const video = document.getElementById('face-video');
+
+    btn.disabled = true; btn.innerText = '⏳ กำลังสกัดจุดใบหน้า...';
+    try {
+      const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 })).withFaceLandmarks().withFaceDescriptor();
+      if (!detection) {
+        alertBox.className = 'alert alert-danger mt-3 mb-0 py-2 fw-bold small mx-auto';
+        alertBox.innerText = '⚠️ ไม่พบใบหน้าชัดเจนในกล้อง กรุณามองตรงและขยับเข้าใกล้กล้องอีกนิดครับ';
+        btn.disabled = false; btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
+        return;
+      }
+      const newDescriptor = Array.from(detection.descriptor);
+      const existingIdx = faceDatabase.findIndex(item => String(item.label) === String(studentId));
+      if (existingIdx !== -1) faceDatabase[existingIdx].descriptors.push(newDescriptor);
+      else faceDatabase.push({ label: String(studentId), descriptors: [newDescriptor] });
+
+      playBeep(); rebuildFaceMatcher();
+      const st = studentsData.find(s => String(s.id) === String(studentId));
+      const totalAngles = faceDatabase.find(item => String(item.label) === String(studentId)).descriptors.length;
+      alertBox.className = 'alert alert-success mt-3 mb-0 py-2 fw-bold small mx-auto';
+      alertBox.innerText = `✅ บันทึกใบหน้าของ [${st ? st.name : studentId}] สำเร็จ! (สะสม ${totalAngles} มุม)`;
+    } catch (e) {}
+    btn.disabled = false; btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
+  }
+
+  function clearStudentFace() {
+    const select = document.getElementById('enroll-student-select');
+    const studentId = select.value;
+    if (!studentId) return;
+    const st = studentsData.find(s => String(s.id) === String(studentId));
+    if (!confirm(`ต้องการลบข้อมูลใบหน้าเดิมของ [${st ? st.name : studentId}] เพื่อเก็บใหม่ใช่หรือไม่?`)) return;
+    faceDatabase = faceDatabase.filter(item => String(item.label) !== String(studentId));
+    rebuildFaceMatcher();
+  }
+
+  function downloadUpdatedFaceJson() {
+    if (faceDatabase.length === 0) { alert("ยังไม่มีข้อมูลใบหน้าในระบบครับ"); return; }
+    const blob = new Blob([JSON.stringify(faceDatabase)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "face_data.json"; a.click();
+  }
+
+  function detectFaceLoop(video) {
+    const canvas = document.getElementById('face-canvas');
+    faceInterval = setInterval(async () => {
+      if ((activeMenu !== 'FACE' && activeMenu !== 'ENROLL') || video.paused || video.ended || isProcessingFrame) return;
+      if (video.clientWidth === 0 || video.clientHeight === 0) return;
+
+      isProcessingFrame = true;
+      try {
+        const displaySize = { width: video.clientWidth, height: video.clientHeight };
+        faceapi.matchDimensions(canvas, displaySize);
+        const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 })).withFaceLandmarks().withFaceDescriptor();
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (!detection) { streakId = ""; streakCount = 0; isProcessingFrame = false; return; }
+        const resized = faceapi.resizeResults(detection, displaySize);
+        const box = resized.detection.box;
+
+        if (activeMenu === 'ENROLL') {
+          if (box.width < displaySize.width * 0.22) new faceapi.draw.DrawBox(box, { label: 'ขยับเข้าใกล้กล้องอีกนิด', boxColor: '#ffc107' }).draw(canvas);
+          else new faceapi.draw.DrawBox(box, { label: '✓ หน้าชัดแล้ว กดปุ่มบันทึกได้เลย', boxColor: '#1d4ed8' }).draw(canvas);
+          isProcessingFrame = false; return;
+        }
+
+        if (!faceMatcher || isTwinModalOpen) { isProcessingFrame = false; return; }
+        if (box.width < displaySize.width * 0.22) {
+          new faceapi.draw.DrawBox(box, { label: 'กรุณาขยับเข้าใกล้กล้องอีกนิด', boxColor: '#ffc107' }).draw(canvas);
+          streakId = ""; streakCount = 0; isProcessingFrame = false; return;
+        }
+
+        const match = faceMatcher.findBestMatch(resized.descriptor);
+        if (match.label !== 'unknown') {
+          const st = studentsData.find(s => String(s.id) === match.label);
+          const nameText = st ? `${st.grade} เลขที่ ${st.no} ${st.name}` : match.label;
+          streakCount = (streakId === match.label) ? streakCount + 1 : 1;
+          streakId = match.label;
+
+          if (streakCount < 3) new faceapi.draw.DrawBox(box, { label: `กำลังยืนยัน (${streakCount}/3): ${nameText}`, boxColor: '#0dcaf0' }).draw(canvas);
+          else {
+            new faceapi.draw.DrawBox(box, { label: `✓ ${nameText}`, boxColor: '#198754' }).draw(canvas);
+            handleScannedResult(match.label, 'FACE');
+          }
+        } else {
+          streakId = ""; streakCount = 0;
+          new faceapi.draw.DrawBox(box, { label: 'ไม่พบข้อมูลในระบบ', boxColor: '#dc3545' }).draw(canvas);
+        }
+      } catch (e) {}
+      isProcessingFrame = false;
+    }, 350);
+  }
+
+  function findTwinGroup(studentId) { return TWINS_PAIRS.find(pair => pair.includes(String(studentId))) || null; }
+
+  function handleScannedResult(studentId, sourceMode) {
+    if (isTwinModalOpen) return;
+    const now = Date.now();
+    if (studentId === lastScannedId && (now - lastScanTime) < 4000) return;
+    lastScannedId = studentId; lastScanTime = now;
+    playBeep();
+    if (sourceMode === 'FACE') {
+      const twinGroup = findTwinGroup(studentId);
+      if (twinGroup) { openTwinConfirmation(twinGroup); return; }
+    }
+    updateStatus(studentId, null);
+  }
+
+  function openTwinConfirmation(twinIds) {
+    isTwinModalOpen = true;
+    const btnArea = document.getElementById('twin-buttons-area');
+    btnArea.innerHTML = '';
+    twinIds.forEach(id => {
+      const st = studentsData.find(s => String(s.id) === String(id));
+      const label = st ? `${st.grade} เลขที่ ${st.no} — ${st.name}` : `รหัสนักเรียน ${id}`;
+      btnArea.innerHTML += `<button class="btn btn-primary btn-lg py-3 fw-bold rounded-3" onclick="confirmTwin('${id}')">👤 ${label}</button>`;
+    });
+    twinModalInstance.show();
+  }
+
+  function confirmTwin(selectedId) { twinModalInstance.hide(); updateStatus(selectedId, null); setTimeout(() => { isTwinModalOpen = false; }, 1500); }
+  function closeTwinModal() { twinModalInstance.hide(); setTimeout(() => { isTwinModalOpen = false; }, 1500); }
+
+  // ==================== ตารางรายเดือน (โทนสีน้ำเงิน) ====================
+  function initMonthYearSelectors() {
+    const now = new Date();
+    const curMonth = now.getMonth() + 1, curYear = now.getFullYear();
+    const mSelect = document.getElementById('select-month');
+    mSelect.innerHTML = '';
+    THAI_MONTHS.forEach((m, idx) => { mSelect.innerHTML += `<option value="${idx + 1}" ${(idx + 1) === curMonth ? 'selected' : ''}>${m}</option>`; });
+    const ySelect = document.getElementById('select-year');
+    ySelect.innerHTML = '';
+    for (let y = curYear - 1; y <= curYear + 1; y++) { ySelect.innerHTML += `<option value="${y}" ${y === curYear ? 'selected' : ''}>พ.ศ. ${y + 543}</option>`; }
+  }
+
+  function loadMonthlyData() {
+    const month = parseInt(document.getElementById('select-month').value);
+    const year = parseInt(document.getElementById('select-year').value);
+    document.getElementById('monthly-loading').style.display = 'block';
+    document.getElementById('grid-table').style.display = 'none';
+
+    fetch(`${SCRIPT_URL}?action=getMonthlyReport&year=${year}&month=${month}`)
+      .then(res => res.json())
+      .then(data => {
+        monthlyStudents = data;
+        document.getElementById('monthly-loading').style.display = 'none';
+        document.getElementById('grid-table').style.display = 'table';
+        renderMonthlyTable();
+      })
+      .catch(() => { document.getElementById('monthly-loading').innerText = '⚠️ ไม่สามารถโหลดตารางรายเดือนได้'; });
+  }
+
+  function filterMonthlyGrade(grade, btn) {
+    monthlyGrade = grade;
+    document.querySelectorAll('.m-grade-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline-primary'); });
+    btn.classList.remove('btn-outline-primary'); btn.classList.add('btn-primary');
+    renderMonthlyTable();
+  }
+
+  function renderMonthlyTable() {
+    const month = parseInt(document.getElementById('select-month').value);
+    const year = parseInt(document.getElementById('select-year').value);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const keyword = document.getElementById('monthly-search').value.toLowerCase();
+
+    let headRow1 = `<tr><th rowspan="2" class="th-blue sticky-col-1">เลข<br>ที่</th><th rowspan="2" class="th-blue sticky-col-2">ชื่อ-สกุล</th>`;
+    let headRow2 = `<tr>`;
+    const monthHolidays = [];
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(year, month - 1, d);
+      const dayOfWeek = dateObj.getDay();
+      const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+      const holidayName = HOLIDAYS[`${month}-${d}`];
+
+      let thClass = 'th-blue';
+      if (holidayName) {
+        thClass = 'th-holiday';
+        monthHolidays.push({ dateStr: `วัน${THAI_DAYS_FULL[dayOfWeek]}ที่ ${d} ${THAI_MONTHS[month - 1]} ${year + 543}`, name: holidayName });
+      } else if (isWeekend) thClass = 'th-weekend';
+
+      headRow1 += `<th class="${thClass}" style="min-width: 34px;">${d}</th>`;
+      headRow2 += `<th class="${thClass}" style="font-size: 0.75rem;">${THAI_DAYS_SHORT[dayOfWeek]}</th>`;
+    }
+    headRow1 += `</tr>`; headRow2 += `</tr>`;
+    document.getElementById('grid-head').innerHTML = headRow1 + headRow2;
+
+    const tbody = document.getElementById('grid-body');
+    tbody.innerHTML = '';
+
+    monthlyStudents.forEach(s => {
+      if (monthlyGrade !== 'ALL' && s.grade !== monthlyGrade) return;
+      if (!s.name.toLowerCase().includes(keyword) && !String(s.no).includes(keyword)) return;
+
+      let rowHtml = `<tr><td class="sticky-col-1 td-sticky-body">${s.no}</td><td class="sticky-col-2 td-sticky-body"><span class="badge bg-primary me-1" style="font-size:0.7rem;">${s.grade}</span>${s.name}</td>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(year, month - 1, d);
+        const dayOfWeek = dateObj.getDay();
+        const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+        const holidayName = HOLIDAYS[`${month}-${d}`];
+
+        let tdClass = '';
+        if (holidayName) tdClass = 'td-holiday';
+        else if (isWeekend) tdClass = 'td-weekend';
+
+        const record = s.days ? s.days[d] : null;
+        let cellContent = '';
+        if (record) {
+          let shortText = record.status, badgeClass = 'st-มา';
+          if (record.status === 'มาเรียน') { shortText = 'มา'; badgeClass = 'st-มา'; }
+          else if (record.status === 'มาสาย') { shortText = 'สาย'; badgeClass = 'st-สาย'; }
+          else if (record.status === 'ลา') { shortText = 'ลา'; badgeClass = 'st-ลา'; }
+          else if (record.status === 'ขาดเรียน') { shortText = 'ขาด'; badgeClass = 'st-ขาด'; }
+          cellContent = `<span class="badge-st ${badgeClass}">${shortText}</span>`;
+        }
+        rowHtml += `<td class="${tdClass}">${cellContent}</td>`;
+      }
+      rowHtml += `</tr>`;
+      tbody.innerHTML += rowHtml;
+    });
+
+    const noteBody = document.getElementById('holiday-notes-body');
+    if (monthHolidays.length === 0) noteBody.innerHTML = `<tr><td colspan="2" class="text-muted py-3">ไม่มีวันหยุดนักขัตฤกษ์ในเดือนนี้</td></tr>`;
+    else {
+      noteBody.innerHTML = '';
+      monthHolidays.forEach(h => {
+        noteBody.innerHTML += `<tr><td class="fw-bold">${h.dateStr}</td><td class="text-start ps-3"><span class="badge bg-danger bg-opacity-10 text-danger me-2">วันหยุด</span>${h.name}</td></tr>`;
+      });
+    }
+  }
+
+  function selectPrintGrade(grade, btn) {
+    printGrade = grade;
+    document.querySelectorAll('.p-grade-btn').forEach(b => { b.classList.remove('btn-primary'); b.classList.add('btn-outline-primary'); });
+    btn.classList.remove('btn-outline-primary'); btn.classList.add('btn-primary');
+    prepareQRCards();
+  }
+
+  function prepareQRCards() {
+    const area = document.getElementById('qr-print-area');
+    const title = document.getElementById('print-title');
+    title.innerText = (printGrade === 'ALL') ? 'บัตร QR Code ประจำตัวนักเรียน โรงเรียนสาขลาสุทธีราอุปถัมภ์ (ม.1 - ม.3)' : `บัตร QR Code ประจำตัวนักเรียนชั้น ${printGrade} โรงเรียนสาขลาสุทธีราอุปถัมภ์`;
+    area.innerHTML = '';
+
+    const filtered = studentsData.filter(s => printGrade === 'ALL' || s.grade === printGrade);
+    filtered.forEach(s => {
+      const qrUrl = `https://quickchart.io/qr?size=120&text=${encodeURIComponent(s.id)}`;
+      area.innerHTML += `
+        <div class="col-6 col-md-3">
+          <div class="card-qr">
+            <img src="${qrUrl}" width="100" height="100" alt="${s.id}">
+            <div class="fw-bold mt-1">${s.grade} เลขที่ ${s.no}</div>
+            <div style="font-size: 13px;">${s.name}</div>
+            <small class="text-muted">รหัส ${s.id}</small>
+          </div>
+        </div>`;
     });
   }
 
