@@ -19,7 +19,6 @@
       --blue-dark: #0f2966;
       --blue-primary: #1d4ed8;
       --blue-hover: #1e40af;
-      --blue-light-bg: #eff6ff;
       --bg-grid: #f1f5f9;
     }
     body {
@@ -54,8 +53,7 @@
     }
     .login-left {
       width: 46%;
-      background: linear-gradient(160deg, #1e3a8a 0%, #0f2966 100%);
-      background-image: 
+      background: 
         linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px),
         linear-gradient(160deg, #1e3a8a 0%, #0f2966 100%);
@@ -125,7 +123,6 @@
       font-weight: 700;
       width: 100%;
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-      transition: transform 0.15s;
     }
     .btn-login-submit:hover {
       background: linear-gradient(90deg, #1e40af, #1d4ed8);
@@ -138,10 +135,7 @@
     }
 
     /* ==================== โครงสร้างหลักแอดมิน (โทนสีน้ำเงิน) ==================== */
-    .app-wrapper {
-      display: none;
-      min-height: 100vh;
-    }
+    .app-wrapper { display: none; min-height: 100vh; }
     .sidebar {
       width: 270px;
       background: linear-gradient(180deg, #1e3a8a 0%, #0f2966 100%);
@@ -174,11 +168,7 @@
       font-weight: 600;
       letter-spacing: 0.5px;
     }
-    .nav-menu {
-      list-style: none;
-      padding: 0 12px;
-      margin: 0;
-    }
+    .nav-menu { list-style: none; padding: 0 12px; margin: 0; }
     .nav-menu li { margin-bottom: 6px; }
     .nav-menu-btn {
       width: 100%;
@@ -196,15 +186,8 @@
       transition: all 0.2s;
       cursor: pointer;
     }
-    .nav-menu-btn:hover {
-      background: rgba(255,255,255,0.14);
-      color: #fff;
-    }
-    .nav-menu-btn.active {
-      background: #ffffff;
-      color: #0f2966;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-    }
+    .nav-menu-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+    .nav-menu-btn.active { background: #ffffff; color: #0f2966; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
     .sidebar-footer {
       margin-top: auto;
       padding: 16px;
@@ -212,13 +195,7 @@
       font-size: 0.85rem;
     }
 
-    .main-content {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: #f8fafc;
-    }
+    .main-content { flex-grow: 1; display: flex; flex-direction: column; min-width: 0; background: #f8fafc; }
     .top-bar {
       background: #fff;
       padding: 14px 24px;
@@ -229,11 +206,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .content-body {
-      padding: 20px 24px;
-      max-width: 1200px;
-      width: 100%;
-    }
+    .content-body { padding: 20px 24px; max-width: 1200px; width: 100%; }
 
     .face-cam-wrapper {
       position: relative;
@@ -326,7 +299,6 @@
 <!-- ========================================================= -->
 <div class="login-screen" id="login-screen">
   <div class="login-card">
-    <!-- ฝั่งซ้าย: โลโก้และชื่อโรงเรียนสาขลาสุทธีราอุปถัมภ์ -->
     <div class="login-left">
       <div class="login-logo-box">
         <img src="./logo.png" alt="โลโก้โรงเรียนสาขลาสุทธีราอุปถัมภ์" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'">
@@ -337,7 +309,6 @@
       <div class="small" style="color: #93c5fd;">จังหวัดสมุทรปราการ (ระดับชั้น ม.1 - ม.3)</div>
     </div>
 
-    <!-- ฝั่งขวา: ฟอร์มเข้าสู่ระบบ -->
     <div class="login-right">
       <div class="role-tabs">
         <button type="button" class="role-tab-btn active" id="tab-admin" onclick="switchLoginRole('ADMIN')">
@@ -348,7 +319,6 @@
         </button>
       </div>
 
-      <!-- ฟอร์มสำหรับแอดมิน/ครู -->
       <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
         <div class="mb-3">
           <label class="form-label fw-bold text-secondary">ชื่อผู้ใช้ (Username)</label>
@@ -372,7 +342,6 @@
         </button>
       </form>
 
-      <!-- หน้าต่างสำหรับนักเรียน/ผู้ปกครอง -->
       <div id="student-portal-box" style="display: none;" class="text-center py-3">
         <p class="text-muted mb-4">สำหรับผู้ปกครองและนักเรียนตรวจสอบเวลาเข้าเรียนรายเดือน (ปพ.5) ของนักเรียนชั้น ม.1 - ม.3</p>
         <a href="./parent.html" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm" style="background:#1d4ed8;">
@@ -393,7 +362,6 @@
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
 
 <div class="app-wrapper" id="admin-app">
-  <!-- แถบเมนูด้านซ้ายสีน้ำเงิน -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <img src="./logo.png" alt="โลโก้โรงเรียน" onerror="this.src='https://cdn-icons-png.flaticon.com/512/167/167707.png'">
@@ -430,7 +398,6 @@
     </div>
   </aside>
 
-  <!-- พื้นที่เนื้อหาด้านขวา -->
   <div class="main-content">
     <header class="top-bar no-print">
       <div class="d-flex align-items-center gap-2">
@@ -441,7 +408,7 @@
         </div>
       </div>
       <div class="d-flex gap-2">
-        <button class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3" onclick="loadData()">🔄 รีเฟรชข้อมูล</button>
+        <button class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3" onclick="syncAllData()">🔄 ซิงก์ข้อมูลล่าสุด</button>
         <button class="btn btn-primary btn-sm fw-bold rounded-pill px-3" style="background:#1d4ed8; border:none;" onclick="window.print()">🖨️ พิมพ์หน้านี้</button>
       </div>
     </header>
@@ -468,21 +435,20 @@
                 <canvas id="face-canvas"></canvas>
               </div>
 
+              <!-- แผงเก็บใบหน้าสด (บันทึกลง Google Sheets ทันที ไม่ต้องโหลดไฟล์) -->
               <div id="enroll-panel" class="mt-3 p-3 bg-light rounded-3 border text-start mx-auto" style="max-width: 500px; display: none;">
                 <label class="fw-bold small text-primary mb-1">1. เลือกชื่อนักเรียนที่ยืนอยู่หน้ากล้อง:</label>
                 <select id="enroll-student-select" class="form-select form-select-lg mb-2 fw-bold"></select>
                 <div class="d-grid gap-2">
                   <button id="btn-capture-face" class="btn btn-primary btn-lg fw-bold" style="background:#1d4ed8; border:none;" onclick="captureStudentFace()">
-                    📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)
+                    📸 บันทึกใบหน้าคนนี้ลงระบบทันที
                   </button>
-                  <div class="d-flex gap-2">
-                    <button class="btn btn-outline-danger btn-sm flex-fill fw-bold" onclick="clearStudentFace()">
-                      🗑️ ล้างใบหน้าเดิมของคนนี้
-                    </button>
-                    <button class="btn btn-success btn-sm flex-fill fw-bold" onclick="downloadUpdatedFaceJson()">
-                      💾 ดาวน์โหลด face_data.json
-                    </button>
-                  </div>
+                  <button id="btn-clear-face" class="btn btn-outline-danger btn-sm fw-bold" onclick="clearStudentFace()">
+                    🗑️ ล้างใบหน้าเดิมของคนนี้ (เพื่อเก็บใหม่)
+                  </button>
+                </div>
+                <div class="mt-2 small text-muted">
+                  * ระบบบันทึกเข้าฐานข้อมูล Google Sheets และจำลงเครื่องอัตโนมัติ (แนะนำเก็บคนละ 2-3 มุม)
                 </div>
               </div>
             </div>
@@ -627,7 +593,8 @@
   const ADMIN_PASS = "1234";
 
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXORnt-WcA1zr4Y1wePG5jtZHpe2owWwk9bT4vj9VVTJEw1zOVKDuZ-8Na3OrzFiRhYg/exec";
-  const FACE_DATA_FILE = "./face_data.json";
+  const FALLBACK_JSON_FILE = "./face_data.json";
+  const CACHE_KEY_FACE = "sakhla_face_cache_v1";
   const MATCH_THRESHOLD = 0.42;
 
   const TWINS_PAIRS = [
@@ -674,7 +641,6 @@
 
   window.onload = () => {
     twinModalInstance = new bootstrap.Modal(document.getElementById('twinModal'));
-    // ตรวจสอบว่าเคยล็อกอินค้างไว้ในเครื่องนี้หรือไม่
     if (sessionStorage.getItem('sakhla_admin_logged_in') === 'true') {
       showAdminDashboard();
     }
@@ -808,6 +774,11 @@
     }
   }
 
+  function syncAllData() {
+    loadData();
+    syncFaceDataFromCloud();
+  }
+
   function loadData() {
     fetch(SCRIPT_URL + "?action=getStudents")
       .then(res => res.json())
@@ -926,8 +897,19 @@
       .catch(() => { alertBox.className = 'alert alert-secondary mt-3 mb-0 py-2 small mx-auto'; alertBox.innerText = 'โหมดคอมพิวเตอร์ (เปิดบนมือถือเพื่อใช้งานกล้องสแกน)'; });
   }
 
+  // ==================== ระบบ Hybrid Cache สำหรับ AI ใบหน้า ====================
   async function preloadFaceAI() {
     try {
+      // 1. โหลดจาก Cache ในเครื่องก่อนทันที (เร็ว 0.5 วินาที)
+      const cachedRaw = localStorage.getItem(CACHE_KEY_FACE);
+      if (cachedRaw) {
+        try {
+          faceDatabase = JSON.parse(cachedRaw);
+          rebuildFaceMatcher();
+        } catch (err) {}
+      }
+
+      // 2. โหลดโมเดล AI
       const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
       await Promise.all([
         faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
@@ -935,8 +917,44 @@
         faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
       ]);
       faceModelsLoaded = true;
-      const res = await fetch(FACE_DATA_FILE + "?v=" + Date.now());
-      if (res.ok) { faceDatabase = await res.json(); rebuildFaceMatcher(); }
+
+      // 3. ซิงก์ข้อมูลใบหน้าล่าสุดจาก Google Sheets (และรวมกับไฟล์สำรองเดิมถ้ามี)
+      await syncFaceDataFromCloud();
+    } catch (e) {}
+  }
+
+  async function syncFaceDataFromCloud() {
+    try {
+      let mergedMap = {};
+
+      // โหลดไฟล์สำรองเดิม 48 คน (ถ้ามีอยู่บน GitHub) เป็นฐานเริ่มต้น
+      try {
+        const resLocal = await fetch(FALLBACK_JSON_FILE + "?v=" + Date.now());
+        if (resLocal.ok) {
+          const oldData = await resLocal.json();
+          oldData.forEach(item => { mergedMap[String(item.label)] = item.descriptors; });
+        }
+      } catch (e) {}
+
+      // ดึงข้อมูลใหม่ล่าสุดจาก Google Sheets (แท็บ FaceData) มาทับ/เพิ่มเติม
+      const resCloud = await fetch(SCRIPT_URL + "?action=getFaceData");
+      if (resCloud.ok) {
+        const cloudData = await resCloud.json();
+        cloudData.forEach(item => {
+          mergedMap[String(item.label)] = item.descriptors;
+        });
+      }
+
+      const finalDb = Object.keys(mergedMap).map(label => ({
+        label: label,
+        descriptors: mergedMap[label]
+      }));
+
+      if (finalDb.length > 0) {
+        faceDatabase = finalDb;
+        localStorage.setItem(CACHE_KEY_FACE, JSON.stringify(faceDatabase));
+        rebuildFaceMatcher();
+      }
     } catch (e) {}
   }
 
@@ -946,19 +964,20 @@
     const labeledDescriptors = faceDatabase.map(item => new faceapi.LabeledFaceDescriptors(String(item.label), item.descriptors.map(d => new Float32Array(d))));
     faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, MATCH_THRESHOLD);
     populateEnrollDropdown();
+    if (activeMenu === 'FACE' || activeMenu === 'ENROLL') updateAlertForFaceMode();
   }
 
   function updateAlertForFaceMode() {
     const alertBox = document.getElementById('scan-alert');
     if (activeMenu === 'ENROLL') {
       alertBox.className = 'alert alert-primary mt-3 mb-0 py-2 fw-bold small mx-auto';
-      alertBox.innerText = '📸 เลือกชื่อนักเรียนด้านบน แล้วหันหน้าเข้ากล้องกดปุ่ม "บันทึกใบหน้าคนนี้"';
+      alertBox.innerText = '📸 เลือกชื่อนักเรียนด้านบน แล้วหันหน้าเข้ากล้องกดปุ่ม "บันทึกใบหน้าคนนี้ลงระบบทันที"';
     } else if (!faceMatcher) {
       alertBox.className = 'alert alert-warning mt-3 mb-0 py-2 fw-bold small mx-auto';
       alertBox.innerText = '⚠️ ยังไม่มีข้อมูลใบหน้า กดเมนู "📸 เก็บใบหน้านักเรียน" ด้านซ้ายเพื่อบันทึกก่อนครับ';
     } else {
       alertBox.className = 'alert alert-success mt-3 mb-0 py-2 fw-bold small mx-auto';
-      alertBox.innerText = '😊 พร้อมสแกน! มองกล้องนิ่งๆ ประมาณ 1 วินาที';
+      alertBox.innerText = '😊 พร้อมสแกนทันที! มองกล้องนิ่งๆ ประมาณ 1 วินาที';
     }
   }
 
@@ -1010,45 +1029,62 @@
     const alertBox = document.getElementById('scan-alert');
     const video = document.getElementById('face-video');
 
-    btn.disabled = true; btn.innerText = '⏳ กำลังสกัดจุดใบหน้า...';
+    btn.disabled = true; btn.innerText = '⏳ กำลังสกัดจุดและบันทึกลงฐานข้อมูล...';
     try {
       const detection = await faceapi.detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.65 })).withFaceLandmarks().withFaceDescriptor();
       if (!detection) {
         alertBox.className = 'alert alert-danger mt-3 mb-0 py-2 fw-bold small mx-auto';
         alertBox.innerText = '⚠️ ไม่พบใบหน้าชัดเจนในกล้อง กรุณามองตรงและขยับเข้าใกล้กล้องอีกนิดครับ';
-        btn.disabled = false; btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
+        btn.disabled = false; btn.innerText = '📸 บันทึกใบหน้าคนนี้ลงระบบทันที';
         return;
       }
       const newDescriptor = Array.from(detection.descriptor);
+
+      // อัปเดตในหน้าจอและ Cache ทันทีเพื่อความรวดเร็ว
       const existingIdx = faceDatabase.findIndex(item => String(item.label) === String(studentId));
       if (existingIdx !== -1) faceDatabase[existingIdx].descriptors.push(newDescriptor);
       else faceDatabase.push({ label: String(studentId), descriptors: [newDescriptor] });
 
-      playBeep(); rebuildFaceMatcher();
+      localStorage.setItem(CACHE_KEY_FACE, JSON.stringify(faceDatabase));
+      playBeep();
+      rebuildFaceMatcher();
+
       const st = studentsData.find(s => String(s.id) === String(studentId));
       const totalAngles = faceDatabase.find(item => String(item.label) === String(studentId)).descriptors.length;
       alertBox.className = 'alert alert-success mt-3 mb-0 py-2 fw-bold small mx-auto';
       alertBox.innerText = `✅ บันทึกใบหน้าของ [${st ? st.name : studentId}] สำเร็จ! (สะสม ${totalAngles} มุม)`;
-    } catch (e) {}
-    btn.disabled = false; btn.innerText = '📸 บันทึกใบหน้าคนนี้ (เก็บมุมปัจจุบัน)';
+
+      // ส่งไปบันทึกถาวรใน Google Sheets เบื้องหลัง
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'saveFace', studentId: studentId, descriptor: newDescriptor })
+      });
+    } catch (e) {
+      alertBox.className = 'alert alert-danger mt-3 mb-0 py-2 small mx-auto';
+      alertBox.innerText = '⚠️ เกิดข้อผิดพลาด: ' + e.message;
+    }
+    btn.disabled = false; btn.innerText = '📸 บันทึกใบหน้าคนนี้ลงระบบทันที';
   }
 
-  function clearStudentFace() {
+  async function clearStudentFace() {
     const select = document.getElementById('enroll-student-select');
     const studentId = select.value;
     if (!studentId) return;
     const st = studentsData.find(s => String(s.id) === String(studentId));
     if (!confirm(`ต้องการลบข้อมูลใบหน้าเดิมของ [${st ? st.name : studentId}] เพื่อเก็บใหม่ใช่หรือไม่?`)) return;
-    faceDatabase = faceDatabase.filter(item => String(item.label) !== String(studentId));
-    rebuildFaceMatcher();
-  }
 
-  function downloadUpdatedFaceJson() {
-    if (faceDatabase.length === 0) { alert("ยังไม่มีข้อมูลใบหน้าในระบบครับ"); return; }
-    const blob = new Blob([JSON.stringify(faceDatabase)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "face_data.json"; a.click();
+    faceDatabase = faceDatabase.filter(item => String(item.label) !== String(studentId));
+    localStorage.setItem(CACHE_KEY_FACE, JSON.stringify(faceDatabase));
+    rebuildFaceMatcher();
+
+    const alertBox = document.getElementById('scan-alert');
+    alertBox.className = 'alert alert-warning mt-3 mb-0 py-2 fw-bold small mx-auto';
+    alertBox.innerText = `🗑️ ลบข้อมูลใบหน้าของ [${st ? st.name : studentId}] เรียบร้อยแล้ว สามารถกดบันทึกใหม่ได้เลย`;
+
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'clearFace', studentId: studentId })
+    });
   }
 
   function detectFaceLoop(video) {
